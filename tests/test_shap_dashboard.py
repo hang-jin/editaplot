@@ -96,11 +96,11 @@ def test_dashboard_percentages_require_explicit_semantic_approval():
         )
 
 
-def test_existing_shap_plan_digest_remains_compatible():
+def test_separate_group_column_shap_v2_digest_is_frozen():
     current = prepare_scientific(ROOT / "examples/gallery/medical_shap_summary.csv", "shap_summary")
     assert current.plot_spec.shap_dashboard is None
-    # Published pre-dashboard plan for this immutable public teaching fixture.
-    assert current.plan_digest == "514b394faa9b89b807144df8eb3252457577ddf974c1dddeed8098e5346d2d1d"
+    # Version 2 moves the contribution inset outside all feature rows.
+    assert current.plan_digest == "7817535337588ff239ba971c07988fe886a07b203d425b4299053cc1f963c153"
 
 
 def test_layout_aligns_feature_rows_and_separates_colorbar():

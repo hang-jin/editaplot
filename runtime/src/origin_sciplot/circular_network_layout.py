@@ -20,20 +20,51 @@ MIN_NODE_COUNT = 2
 MAX_NODE_GROUP_COUNT = 4
 DEFAULT_SAMPLE_COUNT = 33
 MIN_SAMPLE_COUNT = 5
-DEFAULT_NODE_RADIUS = 0.08
-MIN_LINE_WIDTH_PT = 1.2
-MAX_LINE_WIDTH_PT = 4.2
+DEFAULT_NODE_RADIUS = 0.088
+MIN_LINE_WIDTH_PT = 1.6
+MAX_LINE_WIDTH_PT = 5.0
 MAX_VISIBLE_EDGE_LABELS_PER_PANEL = 12
 NETWORK_EDGE_TRANSPARENCY_PERCENT = 8.0
 NETWORK_NODE_GROUP_COLORS: tuple[str, ...] = (
-    "#D8E7F0",
-    "#E8DED0",
-    "#DFE8D8",
-    "#E6DCEB",
+    "#47789E",
+    "#D48752",
+    "#509F91",
+    "#9277B4",
 )
 DEFAULT_CURVATURE = 0.22
 RECIPROCAL_CURVATURE = 0.28
 VALID_SIGNS = frozenset({"positive", "negative", "neutral"})
+
+
+def edge_label_centers(panel: CircularNetworkPanelGeometry) -> tuple[tuple[float, float], ...]:
+    """Search small offsets beside each path, avoiding marks from all edges."""
+    samples = [(p.x, p.y) for edge in panel.edges for p in edge.sampled_points]
+    placed: list[tuple[float, float, float]] = []
+    centers = []
+    for edge in panel.edges:
+        x, y = edge.label_anchor.x, edge.label_anchor.y
+        if not edge.label or not panel.edge_labels_visible:
+            centers.append((x, y))
+            continue
+        half = max(0.08, 0.023 * len(edge.label))
+        def score(point, *, x=x, y=y, half=half):
+            u, v = point
+            distance = min(
+                max(abs(a - u) - half, abs(b - v) - 0.052) for a, b in samples
+            )
+            previous = min(
+                (max(abs(a - u) - half - w, abs(b - v) - 0.11) for a, b, w in placed),
+                default=1.0,
+            )
+            return min(distance, previous, 0.035) - 0.27 * math.hypot(u - x, v - y)
+        options = (
+            (x + r * math.cos(theta * math.pi / 8), y + r * math.sin(theta * math.pi / 8))
+            for r in (0.095, 0.145, 0.19, 0.235) for theta in range(16)
+        )
+        center = max(options, key=score)
+        centers.append(center)
+        placed.append((*center, half))
+    return tuple(centers)
 
 
 def _clean_zero(value: float) -> float:

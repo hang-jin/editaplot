@@ -24,6 +24,18 @@ Use `examples/gallery/` for the exact source of a displayed figure and
 A gallery image is evidence for its specific example only. Verify the current host and data
 before making a new editable project.
 
+## Publication examples
+
+The December 2026 gallery was rendered from the same synthetic source files as the preceding
+gallery. For every retained case the saved project was reopened in an independent Origin
+session and its PNG matched the original export pixel for pixel. This covers the teaching
+fixtures on the tested installation. Check new tables and final physical dimensions separately.
+
+Where useful, show a reader two related examples and explain the choice. Use raw observations
+to discuss spread, and use a forest plot for supplied estimates and limits. For XPS distinguish
+a comparison of samples from fitted components. For SHAP distinguish an overlay with a
+separate group column from aligned importance and distribution panels.
+
 ## Newly verified materials and dense-matrix cases
 
 On the Origin 2024b baseline, DSC, NMR, FTIR/IR, XPS multi-spectrum comparison, multi-condition PL,

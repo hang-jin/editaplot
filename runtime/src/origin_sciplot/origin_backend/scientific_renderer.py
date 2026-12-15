@@ -544,9 +544,8 @@ def _style_axis(
     show = 1 if visible else 0
     layer.set_int(f"{axis_name}.showGrids", 0)
     if axis_name in {"x", "y"}:
-        # Origin's Line template can inherit only the opposite axis line.
-        # The documented value 3 keeps both bottom/top or left/right frame lines.
-        layer.set_int(f"{axis_name}.showAxes", 3)
+        # Origin Layer.Axis.showAxes uses a bit mask. Keep full frames for matrices.
+        layer.set_int(f"{axis_name}.showAxes", 1 if style.open_axes else 3)
         layer.set_int(f"{axis_name}.atZero", 0)
     layer.set_int(f"{axis_name}.ticks", 5 if visible else 0)
     if axis_name not in {"x2", "y2"} or visible:
@@ -634,6 +633,7 @@ def _style_axes(op: Any, layer: Any, preparation: ScientificPreparation) -> None
     layer.set_int("y.label.show", 1)
     if dual_y:
         layer.set_int("y.IndivScale", 1)
+        layer.set_int("y.showAxes", 3)
         # showLabels is a shared axis-pair bit value: 3 means left and right.
         layer.set_int("y.showLabels", 3)
         layer.set_int("y2.showlabel", 1)
@@ -1243,8 +1243,10 @@ def _read_axis_state(
         raise OriginDrawError("Origin did not keep the expected bottom/left axis labels visible.")
     if int(state["x.atZero"]) != 0 or int(state["y.atZero"]) != 0:
         raise OriginDrawError("Origin kept an unwanted zero-axis line inside the plot.")
-    if int(state["x.showAxes"]) != 3 or int(state["y.showAxes"]) != 3:
-        raise OriginDrawError("Origin did not keep the complete bottom/top and left/right frame.")
+    expected_x = 1 if style.open_axes else 3
+    expected_y = 3 if preparation.plot_spec.y2_title else expected_x
+    if int(state["x.showAxes"]) != expected_x or int(state["y.showAxes"]) != expected_y:
+        raise OriginDrawError("Origin did not keep the planned axis sides.")
     expected_x_label_type = 2 if preparation.plot_spec.category_column else 1
     if int(state["x.label.type"]) != expected_x_label_type:
         raise OriginDrawError("Origin X tick-label type does not match the plot contract.")

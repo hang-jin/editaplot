@@ -157,7 +157,7 @@ def test_native_axis_gate_checks_step_direction_hidden_ticks_and_both_fonts(
             {
                 f"{name}.{key}": value
                 for key, value in {
-                    "showAxes": 3,
+                    "showAxes": 1,
                     "atZero": 0,
                     "label.table": 0,
                     "type": 1,

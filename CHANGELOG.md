@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-15 — Native figure redesign
+
+- Regenerate 54 verified Origin examples across all 45 public templates, including
+  retained variants. The teaching CSVs remain byte-for-byte unchanged.
+- Reserve space for spectral legends, use open axes on single-scale comparisons,
+  separate group contributions from SHAP observations, and encode categorical parts
+  independently of ordered color scales. Reduce 3D occlusion and move network labels
+  away from marks. Use six editable labels for 101-level matrix scales.
+- Verify saved pie legends against their source categories. Classify displayed
+  calibration-bin counts as secondary evidence. Regenerate plans made with earlier
+  visual defaults before rendering. Existing OPJU files are unchanged.
+
 ## 2026-12-15 — Find a figure and its data
 
 - Browse seven question-based sections with distinct featured examples. Each card links

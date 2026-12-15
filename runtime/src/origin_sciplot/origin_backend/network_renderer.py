@@ -27,10 +27,11 @@ from origin_sciplot.circular_network_layout import (
     NETWORK_NODE_GROUP_COLORS,
     CircularNetworkEdgeGeometry,
     CircularNetworkLayoutPlan,
+    edge_label_centers,
 )
 from origin_sciplot.logging_utils import RunLogger
 from origin_sciplot.output_manager import RunOutput, write_json
-from origin_sciplot.scientific_visual import palette_colors
+from origin_sciplot.scientific_visual import palette_colors, text_span_cm
 from origin_sciplot.scientific_workflow import ScientificPreparation, prepare_scientific
 from origin_sciplot.template_registry import TemplateManifest
 
@@ -51,14 +52,14 @@ from .verify_utils import (
 )
 
 SIGN_COLORS: dict[str, str] = {
-    "positive": "#2F6B6F",
-    "negative": "#B65C67",
-    "neutral": "#7B8794",
+    "positive": "#007570",
+    "negative": "#B23855",
+    "neutral": "#647383",
 }
 
 NODE_GROUP_COLORS = NETWORK_NODE_GROUP_COLORS
 
-NETWORK_NODE_MARKER_SIZE_PT = 15.0
+NETWORK_NODE_MARKER_SIZE_PT = 19.0
 NETWORK_NODE_EDGE_PERCENT = 28.0
 
 
@@ -480,17 +481,15 @@ def _add_scale_label(
     return label
 
 
-def _node_label_position(node: Any) -> tuple[float, float]:
-    x = float(node.point.x) * 1.13
-    y = float(node.point.y) * 1.13
-    text_width = min(0.58, max(0.10, len(node.node) * 0.035))
-    if x < -0.25:
-        x -= text_width
-    elif abs(x) <= 0.25:
-        x -= text_width * 0.50
-    if y < -0.85:
-        y -= 0.08
-    return x, y
+def _node_label_position(node: Any, scale_cm: float, size_pt: float) -> tuple[float, float]:
+    # Origin x1/y1 describe the upper left of a scale-attached text box.
+    # Account for actual glyph widths, including CJK, on the outward side.
+    x, y = node.point.x, node.point.y
+    width = text_span_cm(node.node, size_pt, bold=True) / scale_cm
+    margin = 0.62 / scale_cm
+    if abs(x) < 0.25:
+        return x - 0.46 * width, y + (margin + 0.14 if y > 0 else -margin)
+    return (x + margin if x > 0 else x - margin - width), y + 0.065
 
 
 def _edge_line_state(
@@ -585,6 +584,8 @@ def _draw_panel(
     labels: dict[str, Any] = {}
     expected_sizes: dict[str, float] = {}
 
+    scale_cm = style.page_width_cm * geometry.width / 100 / (axis_state["x.to"] - axis_state["x.from"])
+    anchors = edge_label_centers(panel)
     panel_edges = [item for item in table.edge_columns if item.panel == panel.panel]
     for edge_index, item in enumerate(panel_edges, start=1):
         edge = item.edge
@@ -624,8 +625,8 @@ def _draw_panel(
                 layer,
                 name=f"NetEdgeLabel_P{panel_index + 1:02d}_E{edge_index:03d}",
                 text=edge.label,
-                x=edge.label_anchor.x + 0.025,
-                y=edge.label_anchor.y + 0.025,
+                x=anchors[edge_index - 1][0] - text_span_cm(edge.label, edge_label_size) / scale_cm * 0.45,
+                y=anchors[edge_index - 1][1] + 0.048,
                 size_pt=edge_label_size,
                 font_code=font_code,
                 color="#4D5963",
@@ -688,7 +689,7 @@ def _draw_panel(
         name=f"NetPanelTitle_{panel_index + 1:02d}",
         text=panel.panel,
         x=title_x,
-        y=float(axis_state["y.to"]) * 1.03,
+        y=float(axis_state["y.to"]) * 1.08,
         size_pt=title_size,
         font_code=font_code,
         color="#20262B",
@@ -696,7 +697,7 @@ def _draw_panel(
     )
     expected_sizes[label_name] = title_size
     for node_index, node in enumerate(layout.nodes, start=1):
-        x, y = _node_label_position(node)
+        x, y = _node_label_position(node, scale_cm, style.tick_label_size_pt)
         key = f"node_label_p{panel_index + 1}_{node_index}"
         labels[key] = _add_scale_label(
             op,

@@ -156,6 +156,10 @@ def _scientific_disposition_for_role(
         disposition = _XRD_RIETVELD_DISPOSITIONS.get(role)
         if disposition is not None:
             return disposition
+    # Calibration has an explicit secondary bar encoding. Counts on other
+    # routes retain their support-only disposition.
+    if template_id == "calibration_curve" and plot_kind == "calibration_curve" and role == "count":
+        return DataDisposition.RENDER_SECONDARY
     if template_id == "xrd" and role == "support":
         return DataDisposition.SUPPORT_ONLY
     return _disposition_for_role(role, requires_confirmation=False)

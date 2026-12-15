@@ -223,6 +223,8 @@ def _resize_page_preserving_horizontal_margins(
     plot height to follow the requested page shape.
     """
 
+    if style.page_width_cm == width_cm and style.page_height_cm == height_cm:
+        return style  # Avoid percentage round-off when reapplying an exact request.
     left_cm = style.page_width_cm * style.layer_left_percent / 100.0
     right_cm = style.page_width_cm * (
         100.0 - style.layer_left_percent - style.layer_width_percent
@@ -376,9 +378,11 @@ def apply_xps_visual_style(
             )
         else:
             factor = _LINE_WEIGHT_FACTORS[value]
-            width = round(min(6.4, max(0.9, 5.0 * factor)), 3)
+            base_width = 5.0 if preparation.plot_spec.visual_profile == "fixed_c1s_publication" else 2.4
+            width = round(min(6.4, max(0.9, base_width * factor)), 3)
             visual = replace(
                 visual,
+                role_widths_pt=(),
                 figure_style=replace(visual.figure_style, plot_line_width_pt=width),
             )
             applied.append(
@@ -579,6 +583,8 @@ def apply_xps_visual_style(
         width = float(requested["line_width_pt"])
         visual = replace(
             visual,
+            role_widths_pt=(),
+            raw_symbol_pt=0.0,
             figure_style=replace(visual.figure_style, plot_line_width_pt=width),
         )
         applied.append(

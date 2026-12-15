@@ -78,14 +78,16 @@ def test_preview_row_ink_has_frozen_clearance_from_frame(tmp_path: Path, size: i
     ("template_id", "source_sha", "digest"),
     [
         ("bar", "61f78697beeb63592dc823350a9dc9e59478a9744a599cf6383e69905900e46c",
-         "65cd823450b05ed1b5a7bfafb4630c89a401b53b80154cfa022493bb55cafe94"),
+         "e9d2970176c7a9ca992bdc9491d1cb65e8140ec3880b19d022dc4c02b3c23bc1"),
         ("confusion_matrix", "02bcc22d8ebb8bdb4c475f533f4ca078d4e3a0fb94e8c6f9bd6e845b6a2ee62c",
-         "f097077c94b8a36ea58eef17eb86c7d8852f3b1538e5a889e8ec8eebf2001795"),
+         "d2c80b93c93798e03f134d3df58486174dbf8ac398de4785e2e3396f66bc31d4"),
         ("radar", "e6e2618ed657ae7714c6d88bb28724a3f68d13da17877f079c845b5e2b266932",
-         "231420edcaa824ac5a9059cb8696279d057a2708226ca8136e0f8fcc018ad651"),
+         "76607ee49a5eeff5ad5548f83fa91d36476f1fa34b563919502059ca49ad9d38"),
     ],
 )
-def test_unrelated_approved_plans_keep_their_digest(template_id: str, source_sha: str, digest: str) -> None:
+def test_publication_profiles_have_stable_digests_and_unchanged_sources(
+    template_id: str, source_sha: str, digest: str,
+) -> None:
     preparation = prepare_scientific(
         ROOT / "runtime/templates" / template_id / "example_standard.csv", template_id,
     )

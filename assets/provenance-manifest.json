@@ -3,7 +3,7 @@
   "release_policy": "synthetic teaching data and original/generated assets only",
   "inventory_generator": {
     "path": "tools/build_asset_provenance.py",
-    "sha256": "d823dddaf1016564d0ada55b6fd43524965b0ab4685c6c6f39b85f644ca9aa08"
+    "sha256": "ca955f210ab5de62e4330483748eb60e0b3b89cfa981cd0ac66ec0d5b1efbffa"
   },
   "gallery_fixture_generator": {
     "path": "tools/generate_showcase_data.py",
@@ -15,7 +15,8 @@
   },
   "human_review": {
     "decision": "approved_for_public_source_release",
-    "reviewed_on": "2026-10-25",
+    "reviewed_on": "2026-12-15",
+    "asset_set_sha256": "29cddac7d8f7043719d462cf71c786dd42ad9902933a9489fed38dfc512d3de1",
     "scope": "all listed CSV and PNG assets; synthetic/generated status, PHI, labels, metadata, payment-identifier intent, and redistribution boundary"
   },
   "asset_count": 251,
@@ -23,8 +24,8 @@
     {
       "path": "assets/gallery/bar-error-groups.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 31281,
-      "sha256": "a7e086f9fc3dc5ca326fb54f9e6a6012107e441ff5de41752093c2d32f4a035c",
+      "size_bytes": 31090,
+      "sha256": "875600de751276d107078b55e3807b99100653d6877fe75828419373e9805272",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -43,8 +44,8 @@
     {
       "path": "assets/gallery/bubble-indexed-size.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 46132,
-      "sha256": "e3c27979e9dbae196dc700a1a7da40178d55aa2ec339f64754f86d4dc6ff7e49",
+      "size_bytes": 44989,
+      "sha256": "f3ae7027bbc1076a166fa63135853039767521eea8b64c8f4950b1751cf33f38",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -63,8 +64,8 @@
     {
       "path": "assets/gallery/circular-network.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 65143,
-      "sha256": "339dd5ef282ff5d0d2d3638468dead02e8c8cfac4d7919fd5c8d4bb714db8999",
+      "size_bytes": 65731,
+      "sha256": "517e19eac0edd85e1ae19fef2fbee5be10832210a0ac395a179650bbe43da7a5",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -83,8 +84,8 @@
     {
       "path": "assets/gallery/cv-cycles.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 36031,
-      "sha256": "322a541d8eb6ca07de91e0800b3ac741b4c6ce2960d8040453cd380f88a6c3c1",
+      "size_bytes": 34682,
+      "sha256": "835c5655665f3b50942ca0adc7eb9d47a361d6218d2394bae69e22aa4b2ec463",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -103,8 +104,8 @@
     {
       "path": "assets/gallery/density-ridgeline3d.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 164155,
-      "sha256": "14ae5b08257482a018902aa547151c827e5c8fe76f718b4c90f3c32bd4b47bbc",
+      "size_bytes": 168591,
+      "sha256": "3858ff737062166dfa1cbbcedc407aa6bcb761e84550a9d8b563917f56d31a49",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -123,8 +124,8 @@
     {
       "path": "assets/gallery/diverging-effects.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 28641,
-      "sha256": "e9b0d7d948f7d5cb5a47f44e8cd2e67e8923612b40e41b5a633e3cea3868ac60",
+      "size_bytes": 26427,
+      "sha256": "a7ec2074f49827ed2c441cc69050d2575482a275a9b8b3c51b03ce1f236009a8",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -143,8 +144,8 @@
     {
       "path": "assets/gallery/dsc-multi.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 59586,
-      "sha256": "449c5241498a8fb62fca80e63fdd36b3ffad662b3b694403d2468daf2d90cf01",
+      "size_bytes": 42726,
+      "sha256": "9645d24c2ef2e4ea2d0cbc358b9264ad2ffbd82dd7677c6ec03a96ae93efc8ef",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -163,8 +164,8 @@
     {
       "path": "assets/gallery/eis-nyquist.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 36946,
-      "sha256": "702f7636e2d082304e6735838ea02a4b35bbef9391bd8ee3d7f5491ed3f228bc",
+      "size_bytes": 35332,
+      "sha256": "747391439a167a4e6fafe19637122967b3c88e39ce05d83ea3769e8217721f5a",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -183,8 +184,8 @@
     {
       "path": "assets/gallery/event-raster.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 69410,
-      "sha256": "2fcac68272c1a12dc24e790f2c7e82a038ca8e68a841d597d173b9fa98ddee5e",
+      "size_bytes": 71924,
+      "sha256": "b96ce70f0289d590f273fd3cbae882af338d03bd7efac3322075c5c15741f4fa",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -203,8 +204,8 @@
     {
       "path": "assets/gallery/flim-phasor.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 33137,
-      "sha256": "e084c5fab2c2af3267acd1595861ef123140fcb33ef081937434364cc410491f",
+      "size_bytes": 33937,
+      "sha256": "4bdb13b410d6674682161e3bc8f84f4638faf99e889e3ddba323af92ecec0b99",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -223,8 +224,8 @@
     {
       "path": "assets/gallery/forest-intervals.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 28210,
-      "sha256": "df26aadc469869023ee99f5cca5efa0b6eb46830b44212baf0fc784543014374",
+      "size_bytes": 28115,
+      "sha256": "f89fcb9d05bdc3b97dc7964025f77efb1f61d14e4aad79303570d6467707e779",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -243,8 +244,8 @@
     {
       "path": "assets/gallery/ftir-temperature-series.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 81442,
-      "sha256": "158c060277c3558098897a1da3cb43d4332e1ce026134184a768924ba821f3ac",
+      "size_bytes": 57599,
+      "sha256": "32ae8362b8cf00cb055d8ed86227992d750f26d461569e66372c68ea4ec90a13",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -263,8 +264,8 @@
     {
       "path": "assets/gallery/heatmap-dense-30x30.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 64245,
-      "sha256": "85ab4caddc7599f31cbf87e8fc5a196b623124500985dcaba2f83442de44c24a",
+      "size_bytes": 69345,
+      "sha256": "d9ff13b89a95e19a399a8ecbd5774534737ad7bd8381618736ee410c89c6ad11",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -283,8 +284,8 @@
     {
       "path": "assets/gallery/heatmap-dense-40x40.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 61710,
-      "sha256": "b5538ea18a688e81ceb960f7f47d8f113d108c7794482b0f111d0092085b668d",
+      "size_bytes": 64812,
+      "sha256": "6e80d9ec157c1eeb44f67ed350fe61a9417075b93c0627c8f0b241ee66af56c0",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -303,8 +304,8 @@
     {
       "path": "assets/gallery/heatmap-results.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 78432,
-      "sha256": "3b7227364fc46af85f2326225eead9019d7ab1e016ecf6f8fde4823ac9898e6e",
+      "size_bytes": 81671,
+      "sha256": "39894992a7f8ab063577d071e068e9d41ad8da2abcf297c192d789e28bea249a",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -323,8 +324,8 @@
     {
       "path": "assets/gallery/histogram-frozen-bins.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 28878,
-      "sha256": "734c8da4e37428ab4fc47deb5d391824a46fa898bf32901c0814e426f271d06e",
+      "size_bytes": 28475,
+      "sha256": "89d02e1547a5987ff6a8081dc2c063e90caeb7da6f3c219f146f3d9b41695dc6",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -343,8 +344,8 @@
     {
       "path": "assets/gallery/horizontal-long-labels.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 33466,
-      "sha256": "8439248e37a1417bee2a6b1c623ec3fc94d118335b048840772ac821644ce409",
+      "size_bytes": 33094,
+      "sha256": "a5ce10567cb7e4ba2e478866cfa9ba093043e49ebd71d984bb21011557ff721f",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -363,8 +364,8 @@
     {
       "path": "assets/gallery/line-error.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 31073,
-      "sha256": "09cc85efdb57458bc0ef1575d8a1359caf954e75a5947fc0af216f37408e6b4a",
+      "size_bytes": 30566,
+      "sha256": "e485373ee0ec539fd03e42575fae5502e7b5f51d2f768fa739d110a2ec627ded",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -383,8 +384,8 @@
     {
       "path": "assets/gallery/lsv-multi.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 35704,
-      "sha256": "f8b0b1260755b1742e632f1934e3984e598c9cb94034978c436b458bc5722a4d",
+      "size_bytes": 34512,
+      "sha256": "846866aea4da464f9a88e9e2a972b27ddfb05c3fb43f5bce96109e97b80466b1",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -403,8 +404,8 @@
     {
       "path": "assets/gallery/medical-agreement.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 39699,
-      "sha256": "3b970d5c57347bef3f35d684ef8ee30aff9b2253f80e31a72570e6e903d13e68",
+      "size_bytes": 38683,
+      "sha256": "f1f9463da55e3ae3b15010b8c3bbdf7602aee958c7cc693aafdb6fb5e0993816",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -423,8 +424,8 @@
     {
       "path": "assets/gallery/medical-calibration.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 48240,
-      "sha256": "b50c80bcefc60e12d22df43c98c161e7ea39defd4c10231ada7b1bee99e2d535",
+      "size_bytes": 46804,
+      "sha256": "07e5dd33652b385597a2756e00372f05ed6947de284fd48697b372806ec2333a",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -443,8 +444,8 @@
     {
       "path": "assets/gallery/medical-confusion.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 42745,
-      "sha256": "3ce9a7e505771dd70104674c37f0d8296726755c9cd84e0fd08b7d858b18671b",
+      "size_bytes": 43589,
+      "sha256": "83f862dee781da51a1b17c6c8760e9c831e0a07660842cbc88c4d831efa7d464",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -463,8 +464,8 @@
     {
       "path": "assets/gallery/medical-decision.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 40465,
-      "sha256": "cebe2f031c5f21bc2d0e0f2a9f6c97487d220f08d5fa3a0d0ea94a84f043bf3d",
+      "size_bytes": 38166,
+      "sha256": "7b13f3e98cff12f7b82521667f16e5e49d3827d741c30e42f9d2d7f6b2b1f717",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -483,8 +484,8 @@
     {
       "path": "assets/gallery/medical-grouped-box.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 44179,
-      "sha256": "ab5ad4004bcce5054a94c368ba2d6cb5a9bbcc1be6ee1580eadf0e6e2186c3cc",
+      "size_bytes": 43640,
+      "sha256": "cddb5f570fe58f7379da18f2c23b0bb18dd9cbc571ac84088bef2b58ba9e0e52",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -503,8 +504,8 @@
     {
       "path": "assets/gallery/medical-longitudinal.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 49506,
-      "sha256": "6667d13ec28c7e6fd24493ac13e1d347fa6a5c15f986c0ba57303461651a8eb7",
+      "size_bytes": 47298,
+      "sha256": "618c0a84ecaec63a9dc665b3a62aeefbc8d48b126ca21a70983aa7d08db7284b",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -523,8 +524,8 @@
     {
       "path": "assets/gallery/medical-pr.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 41232,
-      "sha256": "a9e924b07bd6cf0cf7f4cfc0fac1683fae3ded64280b9cd8eeffc3cce300c762",
+      "size_bytes": 39105,
+      "sha256": "3b0f334ad07ee412e4885aaac5a3812594604b2b50acec88d3c1f9fbfebc361a",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -543,8 +544,8 @@
     {
       "path": "assets/gallery/medical-raincloud.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 63152,
-      "sha256": "a4ef2162967535d37f18768f590d5570e19c99d4f0adc8cee92270dd3cebe38e",
+      "size_bytes": 63964,
+      "sha256": "d97f3a8c4d1297c055b556754b517f36c94157c6f1200afeb16ef54ebac0f15c",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -563,8 +564,8 @@
     {
       "path": "assets/gallery/medical-roc.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 47756,
-      "sha256": "c44b3ecb1eca6551698cceb1efdd5f48f61d9f042c26a26353933cfc42d454e6",
+      "size_bytes": 47343,
+      "sha256": "750af9bc2650ec6db62e9835cf06ebb053e83a1e66dfab42b9a1dea53a9d1b2c",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -583,8 +584,8 @@
     {
       "path": "assets/gallery/medical-shap.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 107557,
-      "sha256": "6437540e2e4ec05a9d1cdab32aac259f432dda15c2db54a934cb08f78ff0ad41",
+      "size_bytes": 89819,
+      "sha256": "17ef417f91dc9811bcd0722e25500dd0df1059797c6b6202cfbd6f33bb9ee499",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -603,8 +604,8 @@
     {
       "path": "assets/gallery/nmr-comparison.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 41013,
-      "sha256": "9772e573463422f24847394f8435c70adaddcaf4e95a572ac6c8625d682fa70e",
+      "size_bytes": 29552,
+      "sha256": "f872bf3140fe407622543d56afe3ea984a2cfa93c85e2c03f6a336aeec4c4776",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -623,8 +624,8 @@
     {
       "path": "assets/gallery/percent-composition.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 60837,
-      "sha256": "d188c40ab525d085757175c2249ae5ab5cc8f5bc3d38a0937cf672426a03abfd",
+      "size_bytes": 59737,
+      "sha256": "6a9b554dcd9efbdc2f66d7f1bd705d75fc2527b677bb6e332d2380e540786f44",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -643,8 +644,8 @@
     {
       "path": "assets/gallery/pie-five-parts.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 69833,
-      "sha256": "5a25a449965b6ebc571b00ff085f5ea18d66ffacb7ef55e293b5a116da4e69e0",
+      "size_bytes": 71995,
+      "sha256": "3953e2a362c951e8f1d07b604b4b0e9b80fc6551a2907d9f634e139eb4c91cc2",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -663,8 +664,8 @@
     {
       "path": "assets/gallery/pl-steady-state.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 60539,
-      "sha256": "2c2d7352ee2e287a441504d67530be67e52f782a05ec8f4a2dd9e74c3da43b57",
+      "size_bytes": 39426,
+      "sha256": "c074ef3b7250e54cc91bd18616f06fcb5ac54b67d011c1ed4ea34eb7edfa72f0",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -683,8 +684,8 @@
     {
       "path": "assets/gallery/pl-temperature-series.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 74572,
-      "sha256": "211253908985f3e47287c33cb9f81d0559321e331b5ad4c188248cd743e09916",
+      "size_bytes": 53160,
+      "sha256": "44b727ce73fc22161e639c8091b90e5b33ee34a4dfc17a9d3684e418bc869643",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -703,8 +704,8 @@
     {
       "path": "assets/gallery/pl-trpl.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 61157,
-      "sha256": "e7dab14f4016fa19b4b1403232212649cd24215869b6f68af3ecc992024b2ad4",
+      "size_bytes": 37560,
+      "sha256": "f20f28c7f1ce1907942b82d2ccceea94412c1f50ce9f07ad5e4452f19d13d07c",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -723,8 +724,8 @@
     {
       "path": "assets/gallery/radar-multimetric.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 167592,
-      "sha256": "6628b4cc66a714562e417a1401808110140b509c00202348e6b88ae63b61bb3c",
+      "size_bytes": 165862,
+      "sha256": "31d520ca48c320fc0a847610a3d381dd99173ff5c55d39c39ed08fc1e9b4de66",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -743,8 +744,8 @@
     {
       "path": "assets/gallery/raw-observations.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 29606,
-      "sha256": "426b9755635edb5b4536bc72ce7e150b10f2b5669a54e32f6236807f8ab3adf2",
+      "size_bytes": 28858,
+      "sha256": "9adcf55d16af9c9c8c5b4a468307c8b908a9f749b0cffcfbab2b68ff737cd43b",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -763,8 +764,8 @@
     {
       "path": "assets/gallery/sankey-flow.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 108224,
-      "sha256": "1459c96520a7a4237a78d5e383eb3d0e3cac7a3bc295964503532a3eb6651d15",
+      "size_bytes": 110462,
+      "sha256": "936360332fa8ee07f62c0f8c6fe92e5ba3e07c409a9d3a3642b69d07af9871b6",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -783,8 +784,8 @@
     {
       "path": "assets/gallery/scatter-dense.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 62097,
-      "sha256": "3b1d17fc6a9cb82bee6233e71db946d9e8f8ae347bd43a58c91ca2349a6744af",
+      "size_bytes": 61018,
+      "sha256": "48458ee227142decbd4b8e3a0daa3da7d0c75ac9cd790a1d015f53ce23f72ad4",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -803,8 +804,8 @@
     {
       "path": "assets/gallery/shap-dashboard-blue-red.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 152810,
-      "sha256": "ac66f48e6b6ccd7ae1da20c3f29504b544a4dff58bb2e4f7194c5df7c73414d1",
+      "size_bytes": 162513,
+      "sha256": "1e18ad553c4aea9accb2874b1d705be598246c85c1445c15eb1e656236bc0e90",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -823,8 +824,8 @@
     {
       "path": "assets/gallery/shap-dashboard-red-blue.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 153129,
-      "sha256": "6cd1c9cc01fe33c9d8472269702f43e04db8841eaaae8bfe014c3d2987e430dc",
+      "size_bytes": 162370,
+      "sha256": "95abbf3afbf136e840851380920508b9455cae924afdcb2716e584fc284437d7",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -843,8 +844,8 @@
     {
       "path": "assets/gallery/shap-dashboard-viridis.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 152322,
-      "sha256": "a152b9febf8c2b69dafb6f833b9ce48f287d2cc247a9d78ed75ff4ef50c35f31",
+      "size_bytes": 161874,
+      "sha256": "ffadea95e42f8295cc1ffa5fffd5adf0a449c2ce03b4ef7b1e67d59149427f5d",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -863,8 +864,8 @@
     {
       "path": "assets/gallery/signal-stack.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 90591,
-      "sha256": "85501bbe1f7bb98c69e28f1367eab463647f59c27c3b3039f41c2a75f202a1f2",
+      "size_bytes": 88811,
+      "sha256": "f2f1348267ceab46882088e9f39dcdbaa2bca4ea4318dcb5428fc6f0c6d96793",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -883,8 +884,8 @@
     {
       "path": "assets/gallery/stacked-composition.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 38598,
-      "sha256": "8508b81ee323d61dc40b5df6452201742986c668a49d0e8f35cf25a61ebc206e",
+      "size_bytes": 30167,
+      "sha256": "851686230a7a8db352e0e39334355c2a0017d1932ce13caa542a3a7d03cc0945",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -903,8 +904,8 @@
     {
       "path": "assets/gallery/time-frequency.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 67662,
-      "sha256": "7b2a17014f3067a3c04f8d938dde714d504265a583dc4a825b9ef3ac14896d72",
+      "size_bytes": 68867,
+      "sha256": "d56e0ae35e70ca44f09b215a149a717eec7b6d02cfa22cdf02667f14b9898ce6",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -923,8 +924,8 @@
     {
       "path": "assets/gallery/trajectory3d.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 383974,
-      "sha256": "06a4bdf973ebb6154fcf1a1856377f2b8248c7bef00132ba404625b6022108c9",
+      "size_bytes": 118779,
+      "sha256": "4c53cd3da6f34ae447783e3485d085f69e69237b84b46884c75eb52ead1fcf5c",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -943,8 +944,8 @@
     {
       "path": "assets/gallery/trend-progression.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 31677,
-      "sha256": "c4cec750c803767e78859f7f8ed41bd472b645830e30f95a9801626a668efac1",
+      "size_bytes": 31179,
+      "sha256": "9d372fc8860737d15b646262a77a71cdb147c3e81a9751ab6f64397a8bfb0349",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -963,8 +964,8 @@
     {
       "path": "assets/gallery/uv-vis-multi.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 50955,
-      "sha256": "b4b5d41f8ae40b00381cb0d5c7b78198478e329c59d4695a9abfbae0211c26e7",
+      "size_bytes": 35377,
+      "sha256": "841b69dcf4a0d96ac6dc6314dac5198bbfed115548e73f04424787aa689b1edc",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -983,8 +984,8 @@
     {
       "path": "assets/gallery/uv-vis-tauc.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 43065,
-      "sha256": "37ea2f036996d36c3e0b1b5917e37b8c7fa3ab93438d24c591edfe6ca8a98c58",
+      "size_bytes": 41352,
+      "sha256": "67f339d59d599ab0fbc87d4a1f0f7dcc96f4883cdcab804aa9f89b11174d5dff",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -1003,8 +1004,8 @@
     {
       "path": "assets/gallery/violin-distributions.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 78166,
-      "sha256": "4f0e07dad5ee0fd9b69b11063188ae9440f81e0c3f8b6c6899891cb32f92614f",
+      "size_bytes": 78366,
+      "sha256": "1c6c2bbc28d98608e384a42cfb32cf316e7c0088b0d9ff303b8af45721bb8df4",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -1023,8 +1024,8 @@
     {
       "path": "assets/gallery/xas-profiles.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 37622,
-      "sha256": "11743c0a8b36c3af11bb8790ff64365eb97ea54e64f2d628ff2ee4aee7f7a3b3",
+      "size_bytes": 36758,
+      "sha256": "71955b75e5277c38812b869504dbc7fdf185d0ae11b315efa753eec1ebf578cc",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -1043,8 +1044,8 @@
     {
       "path": "assets/gallery/xps-comparison.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 47338,
-      "sha256": "10c9121d701005b86c1bb2685fc74dab580ddc75efeefb34c5b18bc2eb06943a",
+      "size_bytes": 36288,
+      "sha256": "657e317abc1791767ca237ab94b8f7e8a850249adbbd7cc9983c2565d03a93af",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -1063,8 +1064,8 @@
     {
       "path": "assets/gallery/xps-fit.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 92191,
-      "sha256": "d89eeec96d0bd909c2056eb4dfcab49e72ebb5f35defcbe9cc83b068a6de3e62",
+      "size_bytes": 79051,
+      "sha256": "0a0a805179069ce35c664efcf34cee64cb0ec0ea4fdbf73aca4f2bd80c17155a",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {
@@ -1083,8 +1084,8 @@
     {
       "path": "assets/gallery/xrd-multi.png",
       "kind": "verified_origin_export_from_synthetic_fixture",
-      "size_bytes": 43597,
-      "sha256": "3616581a3a367edda8df5cf47413259b5e084285dfc1bb3e8c0fb40d239293b3",
+      "size_bytes": 32567,
+      "sha256": "a1c9f48be25920b8a6807f4b7e39c09f2ee070ddf7fffcf6a72b05165c94c8ee",
       "synthetic_or_generated": true,
       "contains_phi": false,
       "png_text": {

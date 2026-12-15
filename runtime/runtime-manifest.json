@@ -45,8 +45,8 @@
     },
     {
       "path": "src/origin_sciplot/circular_network_layout.py",
-      "size_bytes": 20120,
-      "sha256": "f620efddec745eb9f4d9f115aef9c528e43123ed5a41736182241eeb0185f413"
+      "size_bytes": 21465,
+      "sha256": "968ccbedc334784652aa51975535a19419cc83750730bc872482272283e5bd75"
     },
     {
       "path": "src/origin_sciplot/data_loader.py",
@@ -60,8 +60,8 @@
     },
     {
       "path": "src/origin_sciplot/event_raster_layout.py",
-      "size_bytes": 4539,
-      "sha256": "9bdc581628589babdceaeabab4f7e5f85df2246320bfcac85ae323b3f691df5e"
+      "size_bytes": 4546,
+      "sha256": "4675d89ed929ed856ebb538e9732b672371faa77bb10f6f25501a390e0c05587"
     },
     {
       "path": "src/origin_sciplot/event_response.py",
@@ -105,23 +105,23 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/categorical_renderer.py",
-      "size_bytes": 67823,
-      "sha256": "1c8d0be0b303241141fb51f44195731309d660cce63cf8e517feefb46fa8deb5"
+      "size_bytes": 68831,
+      "sha256": "a3346a95127c1acc17b4d0fd1df26fea5b5e9f6fda28f6cc5e5272ec6975c954"
     },
     {
       "path": "src/origin_sciplot/origin_backend/density_ridgeline3d_renderer.py",
       "size_bytes": 43207,
-      "sha256": "3450c568dd6e46d3d827f0cbe07346e892310573e11c544d9d9b6e762eba5f70"
+      "sha256": "77c10b749c87836b6b9c6b754b50f858c7cfbe0d0a7e48ba941aada2050d0f0d"
     },
     {
       "path": "src/origin_sciplot/origin_backend/event_raster_renderer.py",
-      "size_bytes": 17561,
-      "sha256": "ea3f6d317c2285ed28ca87bcab5bb08e0f94cead77be5063b023d12c95c84a0c"
+      "size_bytes": 17587,
+      "sha256": "5a552f3b2ff118ba42a1c9d12e8b8902b2bff6b418f612466bfda780aaffe444"
     },
     {
       "path": "src/origin_sciplot/origin_backend/evidence_renderer.py",
-      "size_bytes": 151013,
-      "sha256": "8eb1b6e3d68477ad7d2565caef77120f793c0d73fab6a1431099b603b27b6eae"
+      "size_bytes": 152537,
+      "sha256": "e501544e91220949937b86bd76d9c2f9e36eaf302a7c7a3a72addc2973754bdf"
     },
     {
       "path": "src/origin_sciplot/origin_backend/execution_context.py",
@@ -150,8 +150,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/network_renderer.py",
-      "size_bytes": 38196,
-      "sha256": "9b6bf313e8ad83678974770c3f0300736d9a191e0e408c51a4107b01887f1db5"
+      "size_bytes": 38680,
+      "sha256": "a765a9e8a65ca956dcc373a45626e5e817d9f0dd989c5ecb8614b8245c050d27"
     },
     {
       "path": "src/origin_sciplot/origin_backend/research_grid_renderer.py",
@@ -165,8 +165,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/scientific_renderer.py",
-      "size_bytes": 74075,
-      "sha256": "4f0a9671d0c4ca793b6f8c9a512bcebf78cfa2d4a0bf001202fc05f637ad05cb"
+      "size_bytes": 74179,
+      "sha256": "13e0551c75ebea86d0b8999630291275435695aed620b4c0d153e04dfd9f524a"
     },
     {
       "path": "src/origin_sciplot/origin_backend/session.py",
@@ -180,8 +180,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/signal_stack_renderer.py",
-      "size_bytes": 19982,
-      "sha256": "6692b19c90e7ff06ae2380160103bf3b694e766b4875d00ca0227afb3cf3cb89"
+      "size_bytes": 20004,
+      "sha256": "86322925bfe814b7483d83b3e08c114d298a2142949af022954af556f6c9e4ad"
     },
     {
       "path": "src/origin_sciplot/origin_backend/smoke_test.py",
@@ -200,8 +200,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/trajectory3d_renderer.py",
-      "size_bytes": 19498,
-      "sha256": "1ae662d2ca320e29e9ab34fbcd8b0a7c2ef8ecea754986e88e51190780e1c141"
+      "size_bytes": 20762,
+      "sha256": "4abfda220d5d655063b1fba843e90b891141535c9f8a651f36a9d1af3ca8f8ee"
     },
     {
       "path": "src/origin_sciplot/origin_backend/verify_utils.py",
@@ -245,8 +245,8 @@
     },
     {
       "path": "src/origin_sciplot/reference_style.py",
-      "size_bytes": 29053,
-      "sha256": "9edba0ec5282a8b82f8cee81507231804be57f8f47572c6a996708ac702ee888"
+      "size_bytes": 29165,
+      "sha256": "73164a6a218fdc3597dd662ee7fe8c949be3b9eb4d12e6aa67845c0982373793"
     },
     {
       "path": "src/origin_sciplot/research_grid.py",
@@ -270,23 +270,23 @@
     },
     {
       "path": "src/origin_sciplot/scientific_preview.py",
-      "size_bytes": 98467,
-      "sha256": "5e896cc29b2de0f3bf88af98318efcce56db9f353c0bf0153a3a0ff585a55757"
+      "size_bytes": 97372,
+      "sha256": "93842f6b46ff94d961e1224aea76fae6e66cd086502918dd469dc9a812602e4e"
     },
     {
       "path": "src/origin_sciplot/scientific_visual.py",
-      "size_bytes": 28385,
-      "sha256": "f056a3f8d89a83145fcd0c8be56ee0071d00760f882d918108ee4ec6290a6c35"
+      "size_bytes": 35678,
+      "sha256": "0f3447b0596033619e5aaeca8f8604109464440dd32f0625e5c764a636dcbd1e"
     },
     {
       "path": "src/origin_sciplot/scientific_workflow.py",
-      "size_bytes": 245253,
-      "sha256": "104341e7f5da1bf8527cb8d8d4bb6a220b6f15ed113a611f36abe7043b5daa70"
+      "size_bytes": 246142,
+      "sha256": "0103c6049f1de59ff191c63a9a49aeab73b449ef2e3b37b908eb5aabe321ea7e"
     },
     {
       "path": "src/origin_sciplot/semantic_analysis.py",
-      "size_bytes": 34812,
-      "sha256": "081b91127ae5dcae189126e591d58cdd0b281797f825c220199de23909ede1f4"
+      "size_bytes": 35086,
+      "sha256": "bb338cb8f44b400d3dba71d3736dd02cb48335636482e22e521599b329eea967"
     },
     {
       "path": "src/origin_sciplot/semantic_contract.py",
@@ -296,17 +296,17 @@
     {
       "path": "src/origin_sciplot/shap_composite.py",
       "size_bytes": 14969,
-      "sha256": "1cce64f610de43f12a21a1ae2941eef22adea5ee1aa2be984c6af4152f292a84"
+      "sha256": "6e923b7ee840609cbf28a39fa78257be2cafb9766115fe0ee9ea6b42a4ab72ee"
     },
     {
       "path": "src/origin_sciplot/shap_dashboard.py",
-      "size_bytes": 9619,
-      "sha256": "f899f8f53b0b9caf88f12fc643c5f05a376e7dfa27950e913c1cffe8b74433e5"
+      "size_bytes": 9922,
+      "sha256": "5179127c63cc4eaea376b375cece8ec7b168df92b125780f16b7f55ba2f39a23"
     },
     {
       "path": "src/origin_sciplot/shap_layout.py",
-      "size_bytes": 9266,
-      "sha256": "6f92fff6ba61d99c81a4fb58dcb5d8fa1a1d42ce2f598160ab4abd86fbe46b77"
+      "size_bytes": 8823,
+      "sha256": "c594f78796fc81e6be4f636a0e709eb91d1f1456111d6a5884b6ff910eca869e"
     },
     {
       "path": "src/origin_sciplot/signal_stack.py",
@@ -390,18 +390,18 @@
     },
     {
       "path": "src/origin_sciplot/xps_preview.py",
-      "size_bytes": 24290,
-      "sha256": "1578d4c2647e34dc4b40cfbd5e3e1be25023c42c779ff30477f65dd43583f76d"
+      "size_bytes": 23383,
+      "sha256": "105c34c5c59ac6c141c5934c1c8846d09fde7253bbfec8f715bc0d9bd69787b9"
     },
     {
       "path": "src/origin_sciplot/xps_visual_style.py",
-      "size_bytes": 24794,
-      "sha256": "d8925aec9a7c2ce73c21a1e923949681a81bc8fadbc53445b940bcd03809fbd7"
+      "size_bytes": 25166,
+      "sha256": "83bf0a5f8504d1f0186a7ebc1736515fb0cf444c590eb48c8f1095dff2c6972a"
     },
     {
       "path": "src/origin_sciplot/xps_workflow.py",
-      "size_bytes": 43758,
-      "sha256": "627fad6da4bd47ceab80abf9b8073777edb3c32681bd62c9b8ed6c68f04fbdf3"
+      "size_bytes": 45326,
+      "sha256": "4573e721394f56f56a34c14db2fea77c5d653523ef67122022847714b81695cc"
     },
     {
       "path": "src/origin_sciplot/xrd_semantics.py",
@@ -450,8 +450,8 @@
     },
     {
       "path": "templates/bar/visual_contract.md",
-      "size_bytes": 398,
-      "sha256": "e1114728a585f073afeec8b7463258ea7b96424a1ac9301ca60e875021f3c722"
+      "size_bytes": 404,
+      "sha256": "9c6161e3c26aaf7e20ccf61524f5011ee70509e09f60529eb236ec59c58628af"
     },
     {
       "path": "templates/bland_altman/data_contract.md",
@@ -655,8 +655,8 @@
     },
     {
       "path": "templates/confusion_matrix/visual_contract.md",
-      "size_bytes": 226,
-      "sha256": "2bdbfa7d6fb54c4edf2060470c376f868f0a93b52c99e4a1a8801a4eec7d30c4"
+      "size_bytes": 238,
+      "sha256": "23f5789f41bf9d61df870803a09b5e11f7b70211d6d79f74af1b5c98fbdc2aad"
     },
     {
       "path": "templates/cv/data_contract.md",
@@ -695,8 +695,8 @@
     },
     {
       "path": "templates/cv/visual_contract.md",
-      "size_bytes": 357,
-      "sha256": "df7dd6eda5a29d36ed54e9d04ffda1c59a3963ed55c3421670db833b50c7e229"
+      "size_bytes": 406,
+      "sha256": "1008835da09f94a1d8b35d3b13d826987ea3725c4bacb8b42aa71f31843fdc40"
     },
     {
       "path": "templates/decision_curve/data_contract.md",
@@ -735,8 +735,8 @@
     },
     {
       "path": "templates/decision_curve/visual_contract.md",
-      "size_bytes": 489,
-      "sha256": "9daa1ec54b52236ff048aaf597c283a65912263aeb34041932b54dc323fa6cbc"
+      "size_bytes": 504,
+      "sha256": "4549aa9d55b28942a044a9d65887f0e523d4384fcdbbd3723f2e9060553d6ad4"
     },
     {
       "path": "templates/density_ridgeline3d/data_contract.md",
@@ -780,8 +780,8 @@
     },
     {
       "path": "templates/density_ridgeline3d/visual_contract.md",
-      "size_bytes": 1965,
-      "sha256": "5f153b0fa2dc33e10a143117d309380ad057a541ea5b37742ea97758cd3d9891"
+      "size_bytes": 2124,
+      "sha256": "3bb5ee54153d5e0ff7b10150b0a7551d2644889450a2385fc876f02739bd4f0c"
     },
     {
       "path": "templates/diagnostic_curve/data_contract.md",
@@ -825,8 +825,8 @@
     },
     {
       "path": "templates/diagnostic_curve/visual_contract.md",
-      "size_bytes": 226,
-      "sha256": "cc39f55c70922d7ba3828099238094f51d00540bb65222407e003488b59e8498"
+      "size_bytes": 240,
+      "sha256": "85a05b7d733b1598425e0f76c1a2b3cb48ec7309c7d000fb99273033cc26df93"
     },
     {
       "path": "templates/dsc/data_contract.md",
@@ -865,8 +865,8 @@
     },
     {
       "path": "templates/dsc/visual_contract.md",
-      "size_bytes": 762,
-      "sha256": "47a8dc73c2820f772daca8ccb2e01646741b6dcc1cd6f8a7719ef003e81ddc8a"
+      "size_bytes": 765,
+      "sha256": "aba22c04973152de979fc377a5a86d657123ce5743f47dbe7748f3df7a4e89b8"
     },
     {
       "path": "templates/eis/data_contract.md",
@@ -910,8 +910,8 @@
     },
     {
       "path": "templates/eis/visual_contract.md",
-      "size_bytes": 698,
-      "sha256": "d0d0117ded2d69d79a917ce70e4ad547215a3eebe60efde50678f6207c38dd87"
+      "size_bytes": 536,
+      "sha256": "967f266aa81c77676e2f43e0fc4c81ad6304383fbf7027ea6d407f3d632ac8d6"
     },
     {
       "path": "templates/event_raster/data_contract.md",
@@ -951,7 +951,7 @@
     {
       "path": "templates/event_raster/visual_contract.md",
       "size_bytes": 4029,
-      "sha256": "286a4a96181c244d0a94b34fa14d2d1e9c05d20c2ad5136604b2472bde9f365b"
+      "sha256": "6268da45d0299698b7ef9e40d2e1ad0ef568dcdac25135fe5e32f058e28715f5"
     },
     {
       "path": "templates/flim_phasor/data_contract.md",
@@ -1110,8 +1110,8 @@
     },
     {
       "path": "templates/grouped_box/visual_contract.md",
-      "size_bytes": 2918,
-      "sha256": "2e18e550087d1aa501cdba14f7ba8c2fa24ce2e06e528614b47cdda20ac748f4"
+      "size_bytes": 2932,
+      "sha256": "91f885465da5d34776f72686d52a229d116fc47b2eb20ad9e5ec5c51cd5a8311"
     },
     {
       "path": "templates/heatmap/data_contract.md",
@@ -1150,8 +1150,8 @@
     },
     {
       "path": "templates/heatmap/visual_contract.md",
-      "size_bytes": 1688,
-      "sha256": "bebf5867ce60b473c971250e64134c949ee120ca43d7a86623e44432f878515c"
+      "size_bytes": 1736,
+      "sha256": "28981af11de2469c374b6b8119c9832421b78dee8b5777810213da9be33cb310"
     },
     {
       "path": "templates/histogram/data_contract.md",
@@ -1275,8 +1275,8 @@
     },
     {
       "path": "templates/line_error/visual_contract.md",
-      "size_bytes": 389,
-      "sha256": "0834d0fbdae305a56ececd7a5e1f81c90b59bdb1f24ff6828681247cfc261699"
+      "size_bytes": 333,
+      "sha256": "20c011e402aa3c2a846b18a210760a3b2a7149b8db0436df3a0f97d4f1634ef3"
     },
     {
       "path": "templates/lsv/data_contract.md",
@@ -1315,8 +1315,8 @@
     },
     {
       "path": "templates/lsv/visual_contract.md",
-      "size_bytes": 272,
-      "sha256": "58c8efc0e6bfef138f27d9cb55cf37f19f983de86ab4b37920c3eeac2027b12f"
+      "size_bytes": 321,
+      "sha256": "653757318226f3617debb666995b9540ec72c47c3248a90ab7d37c2a5cd58b7d"
     },
     {
       "path": "templates/nmr/data_contract.md",
@@ -1435,8 +1435,8 @@
     },
     {
       "path": "templates/percent_stacked_bar/visual_contract.md",
-      "size_bytes": 381,
-      "sha256": "02bcd3a131d848b6f4cf65b93d37844e9087919f5ac4f6120c83b946eeecd0ee"
+      "size_bytes": 387,
+      "sha256": "64eed5fa498e56f3755249d070fb3cadf0188e3f0528174aed3924f0f5d4bd31"
     },
     {
       "path": "templates/pie/data_contract.md",
@@ -1475,8 +1475,8 @@
     },
     {
       "path": "templates/pie/visual_contract.md",
-      "size_bytes": 173,
-      "sha256": "9395877b0a45b980e618a6c0d94c0ce15b4cd3bb92c41da24bbdbd5507af3118"
+      "size_bytes": 265,
+      "sha256": "5a3c105bfd129531d239bd5a4353a6c409d4d3b53e7e6cc10a952c29e8996892"
     },
     {
       "path": "templates/pl/data_contract.md",
@@ -1640,8 +1640,8 @@
     },
     {
       "path": "templates/raw_summary/visual_contract.md",
-      "size_bytes": 270,
-      "sha256": "58feda1bef9ed1c77cb48c33f3302f20f80455fe761f25ada66bcd4c6a2cac44"
+      "size_bytes": 300,
+      "sha256": "3ee9402938f779c42357af543bb94ecf54e7486d5b1d3c75e8c78c8675961f83"
     },
     {
       "path": "templates/sankey/data_contract.md",
@@ -1725,8 +1725,8 @@
     },
     {
       "path": "templates/scatter/visual_contract.md",
-      "size_bytes": 354,
-      "sha256": "f828746cd05853c33d84fccddc758b20112797e4617d82570fce906152c443c1"
+      "size_bytes": 304,
+      "sha256": "2ac3776aef2bc323a12b405cb173a5187d2c53019717244ea86e84fe82dc78e8"
     },
     {
       "path": "templates/shap_dashboard/data_contract.md",
@@ -1765,13 +1765,13 @@
     },
     {
       "path": "templates/shap_dashboard/visual_contract.md",
-      "size_bytes": 1943,
-      "sha256": "ff6f4d6815c5885b9fad244080e6cd4e85d3f8a47e8de4da12ddbcdea003f1dc"
+      "size_bytes": 1956,
+      "sha256": "7bb171f30b2a3c496e988985c513c2ad4057652e9615ea72d83541100f06f0f7"
     },
     {
       "path": "templates/shap_summary/data_contract.md",
       "size_bytes": 1891,
-      "sha256": "20dd4c6f49febd04827e72db16e5b9705d846d835559646429b5c567cc77b09a"
+      "sha256": "8feb0892cde5b64358534ff97a2799f400accd316fc6f2486365e4a111e7f824"
     },
     {
       "path": "templates/shap_summary/data_template.csv",
@@ -1805,8 +1805,8 @@
     },
     {
       "path": "templates/shap_summary/visual_contract.md",
-      "size_bytes": 1177,
-      "sha256": "272c64fb9ab8ba6e89662d99ca40ff481f1f75749fd0d00716649fa096d66c31"
+      "size_bytes": 1222,
+      "sha256": "54b74f6533de7b421bc3474816fa0dea6f7952374a4512db53d5f304ec7c0395"
     },
     {
       "path": "templates/signal_stack/data_contract.md",
@@ -1845,8 +1845,8 @@
     },
     {
       "path": "templates/signal_stack/visual_contract.md",
-      "size_bytes": 1067,
-      "sha256": "f6cd4b4de7b2b0cd2632a6357a03278d321b17b5fd5c9ccffa9ca6007523d132"
+      "size_bytes": 1068,
+      "sha256": "314a498547798b4654554e268e38cd75763aeb631f7371895ceeb2999647b451"
     },
     {
       "path": "templates/stacked_bar/data_contract.md",
@@ -1886,7 +1886,7 @@
     {
       "path": "templates/stacked_bar/visual_contract.md",
       "size_bytes": 443,
-      "sha256": "669b0a705afe9e301aef5fb417133daa9e1baecde6b7a79a0d15a0be1ffed1ea"
+      "sha256": "683cff392e6afa37d5ab63dd50d4bab4b860894a38d1e9e5273f8a5fedd02cf4"
     },
     {
       "path": "templates/time_frequency/data_contract.md",
@@ -1925,8 +1925,8 @@
     },
     {
       "path": "templates/time_frequency/visual_contract.md",
-      "size_bytes": 1354,
-      "sha256": "7b22801eeb4b9e01d6fb8f5743092e5996f8aa53840fc5bd92ff950ba8877d9d"
+      "size_bytes": 1377,
+      "sha256": "3adf0469c629f8cbca0a57ebf8aebdd3acf2204328ec9a4b58a19434c8566ca9"
     },
     {
       "path": "templates/trajectory3d/data_contract.md",
@@ -1950,8 +1950,8 @@
     },
     {
       "path": "templates/trajectory3d/origin_acceptance.md",
-      "size_bytes": 888,
-      "sha256": "7d360c17ba581695720cada6146467c592ccafad1aec569bedc03552252b103f"
+      "size_bytes": 1191,
+      "sha256": "fb27ff72929701e5fde1ee88c83d3c05815ec905e39fa08cf8fc0d76dbd1b593"
     },
     {
       "path": "templates/trajectory3d/runner.py",
@@ -1970,8 +1970,8 @@
     },
     {
       "path": "templates/trajectory3d/visual_contract.md",
-      "size_bytes": 960,
-      "sha256": "fcbe22799640991a33a4c6dbccccf9c4d435fd0cd3be294d3185474cce2a5ca1"
+      "size_bytes": 911,
+      "sha256": "cca599b1e91ed80e92219f0c55ecc6a2f00c12273baacb12b3b122d0010f49c2"
     },
     {
       "path": "templates/trend/data_contract.md",
@@ -2095,8 +2095,8 @@
     },
     {
       "path": "templates/violin/visual_contract.md",
-      "size_bytes": 658,
-      "sha256": "663c5c8c5566083aed2a79f784f5e5ab25f80091ac1a18c6d353ed10a070f3d7"
+      "size_bytes": 664,
+      "sha256": "7582788cd27b4e7db35963c2b76f8f58c18055057789a760bf3b9424a76a9039"
     },
     {
       "path": "templates/xas/data_contract.md",
@@ -2135,8 +2135,8 @@
     },
     {
       "path": "templates/xas/visual_contract.md",
-      "size_bytes": 296,
-      "sha256": "94d6f8960cba2dcc74695bb32aeec53c53d84b77e97be14f8ba96ae5ac578328"
+      "size_bytes": 345,
+      "sha256": "fa4d4fee4f4a08e2a5ec588f6209a36850e0d588e09bb7cf66a8f3a87f6a3f81"
     },
     {
       "path": "templates/xps/data_template.csv",
@@ -2180,8 +2180,8 @@
     },
     {
       "path": "templates/xps_adaptive/runner.py",
-      "size_bytes": 40388,
-      "sha256": "63f13e08aeae740bb0704ca05e9196f94e621172bd18fb41ea1adb501a88e961"
+      "size_bytes": 41290,
+      "sha256": "5337498cd285851d6f882d68a697452674a3cb5fe9b146f19158c8c07eabd5e2"
     },
     {
       "path": "templates/xps_adaptive/schema.json",
@@ -2190,8 +2190,8 @@
     },
     {
       "path": "templates/xps_adaptive/visual_contract.md",
-      "size_bytes": 5932,
-      "sha256": "b1cf2a7ddfa1dc499763c0bfddabf4f81e8870cb6409a07d6b5b9296785f603c"
+      "size_bytes": 5002,
+      "sha256": "e5756b6ca8f2ee45c33524e2b023d46ac739cae2b12aaf59e130cd4bb040a929"
     },
     {
       "path": "templates/xps_c1s_fit/data_contract.md",

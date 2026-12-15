@@ -23,6 +23,7 @@ from .circular_network_layout import (
     NETWORK_EDGE_TRANSPARENCY_PERCENT,
     NETWORK_NODE_GROUP_COLORS,
     CircularNetworkLayoutPlan,
+    edge_label_centers,
 )
 from .heatmap_layout import (
     resolve_heatmap_colorbar_geometry,
@@ -33,7 +34,10 @@ from .event_raster import event_rows_by_condition
 from .scientific_visual import (
     AdaptiveOriginStyle,
     interpolate_hex_colors,
+    matrix_colors,
+    matrix_limits,
     palette_colors,
+    sankey_node_colors,
     series_palette_colors,
     signed_effect_colors,
     time_frequency_scale_region,
@@ -109,9 +113,9 @@ RIETVELD_PHASE_COLORS = (
 )
 CIRCULAR_NETWORK_NODE_COLORS = NETWORK_NODE_GROUP_COLORS
 CIRCULAR_NETWORK_EDGE_COLORS = {
-    "positive": "#2F6B6F",
-    "negative": "#B65C67",
-    "neutral": "#7B8794",
+    "positive": "#007570",
+    "negative": "#B23855",
+    "neutral": "#647383",
 }
 CIRCULAR_NETWORK_SIGN_LABELS = {
     "positive": "Positive",
@@ -279,23 +283,9 @@ def _draw_trajectory3d(
             z,
             color=color,
             linewidth=style.plot_line_pt,
-            marker="o",
-            markersize=max(style.marker_pt, 3.5),
-            markerfacecolor=color,
-            markeredgecolor="white",
-            markeredgewidth=max(style.frame_line_pt * 0.45, 0.5),
+            marker=None,
             zorder=3,
         )
-        for x_value, y_value, z_value in zip(x, y, z, strict=True):
-            axis.plot(
-                [x_value, x_value],
-                [y_value, y_value],
-                [0.0, z_value],
-                color=color,
-                linewidth=max(style.frame_line_pt * 0.40, 0.35),
-                alpha=0.55,
-                zorder=1,
-            )
     plan = spec.axis_plan
     if plan.x_from is not None and plan.x_to is not None:
         axis.set_xlim(plan.x_from, plan.x_to)
@@ -310,7 +300,7 @@ def _draw_trajectory3d(
         fontweight="bold",
     )
     axis.tick_params(labelsize=style.tick_label_pt, width=style.frame_line_pt)
-    axis.view_init(elev=15.8, azim=-50.0)
+    axis.view_init(elev=20.0, azim=-50.0)
     axis.grid(True, color="#D7DADD", linewidth=0.55)
     for pane_axis in (axis.xaxis, axis.yaxis, axis.zaxis):
         pane_axis.pane.set_facecolor((1.0, 1.0, 1.0, 1.0))
@@ -421,7 +411,7 @@ def _draw_density_ridgeline3d(
         fontweight="bold",
     )
     axis.tick_params(labelsize=style.tick_label_pt, width=style.frame_line_pt)
-    axis.view_init(elev=18.0, azim=-55.0)
+    axis.view_init(elev=21.0, azim=-25.0)
     axis.grid(True, color="#D9DCDF", linewidth=0.50)
     for pane_axis in (axis.xaxis, axis.yaxis, axis.zaxis):
         pane_axis.pane.set_facecolor((1.0, 1.0, 1.0, 1.0))
@@ -1260,10 +1250,9 @@ def _draw_shap_composite(
         spec.category_column,
         series.color_column,
     )
-    colormap = mpl.colors.LinearSegmentedColormap.from_list(
-        "EditaPlotShapFeatureValue",
-        SHAP_FEATURE_VALUE_COLORS,
-    )
+    from .shap_dashboard import color_ramp
+
+    colormap = mpl.colors.ListedColormap(color_ramp(SHAP_FEATURE_VALUE_COLORS))
     color_norm = mpl.colors.Normalize(vmin=0.0, vmax=1.0)
     count = len(plan.feature_order)
     positions = np.arange(count, 0, -1, dtype=float)
@@ -1399,34 +1388,32 @@ def _draw_shap_composite(
             zorder=5,
         )
         contributions = tuple((group, float(value)) for group, value in plan.group_contributions)
-        group_colors = interpolate_hex_colors(
-            SHAP_GROUP_COLORS[0],
-            SHAP_GROUP_COLORS[-1],
-            len(contributions),
-        )
+        group_colors = SHAP_GROUP_COLORS[:len(contributions)]
         contribution_axis.pie(
             [value for _group, value in contributions],
             colors=group_colors,
             startangle=90.0,
             counterclock=False,
             normalize=True,
-            radius=0.54,
-            center=(-0.56, 0.0),
+            radius=0.97,
+            center=(0.0, 0.0),
             wedgeprops={
                 "edgecolor": "white",
                 "linewidth": max(0.45, style.frame_line_pt * 0.62),
             },
         )
-        legend_font_size = max(7.0, style.legend_pt * 0.78)
-        legend_y = np.linspace(0.69, 0.23, len(contributions))
+        physical_scale = PREVIEW_WIDTH_IN * 2.54 / origin_style.page_width_cm
+        legend_font_size = origin_style.inset_tick_label_size_pt * physical_scale
+        region = geometry.region("shap_group_contribution")
+        legend_y = -np.arange(1, len(contributions) + 1) * 5.0 / region.height_percent
         for index, ((group, value), y_position) in enumerate(
             zip(contributions, legend_y, strict=True)
         ):
             contribution_axis.add_patch(
                 Rectangle(
-                    (0.51, float(y_position) - 0.022),
-                    0.055,
-                    0.044,
+                    (-0.23, float(y_position) - 0.026),
+                    0.060,
+                    0.052,
                     transform=contribution_axis.transAxes,
                     facecolor=group_colors[index],
                     edgecolor="white",
@@ -1435,7 +1422,7 @@ def _draw_shap_composite(
                 )
             )
             contribution_axis.text(
-                0.585,
+                -0.12,
                 float(y_position),
                 f"{group}  {value:.1f}%",
                 transform=contribution_axis.transAxes,
@@ -1443,14 +1430,14 @@ def _draw_shap_composite(
                 va="center",
                 color="#263746",
                 fontsize=legend_font_size,
-                fontweight="bold",
+                fontweight="normal",
             )
         contribution_axis.set_aspect(1.0, adjustable="box")
         contribution_axis.set_xlim(-1.15, 1.15)
-        contribution_axis.set_ylim(-1.08, 1.08)
+        contribution_axis.set_ylim(-1.15, 1.15)
         contribution_axis.set_title(
             "Relative contribution",
-            fontsize=max(7.0, style.legend_pt * 0.82),
+            fontsize=origin_style.inset_axis_title_size_pt * physical_scale,
             fontweight="bold",
             pad=max(1.0, style.major_tick_pt * 0.28),
         )
@@ -1513,7 +1500,7 @@ def _draw_forest(axis: Any, frame: Any, preparation: ScientificPreparation) -> N
         estimates,
         positions,
         s=style.marker_pt**2,
-        color=color,
+        color=palette_colors(spec.display_plan.figure_style.palette_name)[1],
         edgecolors="white",
         linewidths=max(0.4, style.frame_line_pt * 0.45),
         zorder=3,
@@ -1585,7 +1572,7 @@ def _draw_pie(figure: Figure, frame: Any, preparation: ScientificPreparation) ->
     axis = figure.add_axes([0.05, 0.08, 0.62, 0.84], facecolor="white")
     categories = [str(item) for item in frame[spec.category_column].tolist()]
     values = series_values(frame, spec.series[0])
-    colors = interpolate_hex_colors(style.colors[0], style.colors[-1], len(values))
+    colors = series_palette_colors(spec.display_plan.figure_style.palette_name, len(values))
     wedges, _, _ = axis.pie(
         values,
         colors=colors,
@@ -1607,30 +1594,6 @@ def _draw_pie(figure: Figure, frame: Any, preparation: ScientificPreparation) ->
     )
 
 
-def _sankey_depths(edges: list[tuple[str, str, float]]) -> dict[str, int]:
-    nodes = list(dict.fromkeys([node for edge in edges for node in edge[:2]]))
-    incoming = {node: 0 for node in nodes}
-    adjacency = {node: [] for node in nodes}
-    for source, target, _value in edges:
-        incoming[target] += 1
-        adjacency[source].append(target)
-    depth = {node: 0 for node in nodes}
-    queue = [node for node in nodes if incoming[node] == 0]
-    visited: set[str] = set()
-    while queue:
-        source = queue.pop(0)
-        visited.add(source)
-        for target in adjacency[source]:
-            depth[target] = max(depth[target], depth[source] + 1)
-            incoming[target] -= 1
-            if incoming[target] == 0:
-                queue.append(target)
-    unresolved = [node for node in nodes if node not in visited]
-    for index, node in enumerate(unresolved, start=1):
-        depth[node] = index % max(min(len(nodes), 4), 1)
-    return depth
-
-
 def _draw_sankey(figure: Figure, frame: Any, preparation: ScientificPreparation) -> None:
     spec = preparation.plot_spec
     style = _preview_style(figure)
@@ -1649,7 +1612,10 @@ def _draw_sankey(figure: Figure, frame: Any, preparation: ScientificPreparation)
     axis.set_xlim(0.0, 1.0)
     axis.set_ylim(0.0, 1.0)
     axis.axis("off")
-    depth = _sankey_depths(edges)
+    order, shades, depth = sankey_node_colors(
+        [edge[0] for edge in edges], [edge[1] for edge in edges]
+    )
+    node_colors = dict(zip(order, shades, strict=True))
     max_depth = max(depth.values(), default=1)
     incoming: dict[str, float] = {node: 0.0 for node in depth}
     outgoing: dict[str, float] = {node: 0.0 for node in depth}
@@ -1674,7 +1640,6 @@ def _draw_sankey(figure: Figure, frame: Any, preparation: ScientificPreparation)
             cursor = bottom - gap
     source_cursor = {node: positions[node][1] for node in positions}
     target_cursor = {node: positions[node][1] for node in positions}
-    node_index = {node: index for index, node in enumerate(depth)}
     node_width = 0.018
     for source, target, value in edges:
         sx, sy, sh = positions[source]
@@ -1713,13 +1678,13 @@ def _draw_sankey(figure: Figure, frame: Any, preparation: ScientificPreparation)
         axis.add_patch(
             PathPatch(
                 Path(vertices, codes),
-                facecolor=style.colors[node_index[source] % len(style.colors)],
+                facecolor=node_colors[source],
                 edgecolor="none",
                 alpha=0.42,
             )
         )
     for node, (x, y, height) in positions.items():
-        color = style.colors[node_index[node] % len(style.colors)]
+        color = node_colors[node]
         axis.add_patch(
             Rectangle(
                 (x, y),
@@ -1812,7 +1777,7 @@ def _draw_circular_network(
         for index, group in enumerate(group_order)
     }
     panel_count = len(layout.panels)
-    node_diameter_pt = max(10.0, style.marker_pt * 1.25)
+    node_diameter_pt = 19.0 * PREVIEW_WIDTH_IN * 2.54 / origin_style.page_width_cm
     node_label_pt = max(7.0, style.tick_label_pt)
     horizontal_limit = {1: 1.48, 2: 1.72, 3: 1.90, 4: 1.72}[panel_count]
     vertical_limit = 1.40 if panel_count < 4 else 1.48
@@ -1832,7 +1797,7 @@ def _draw_circular_network(
             pad=max(4.0, style.axis_title_pt * 0.35),
             color="#25313B",
         )
-        for edge in panel.edges:
+        for edge, center in zip(panel.edges, edge_label_centers(panel), strict=True):
             color = CIRCULAR_NETWORK_EDGE_COLORS[edge.sign]
             if edge.sign not in signs_used:
                 signs_used.append(edge.sign)
@@ -1867,8 +1832,7 @@ def _draw_circular_network(
             )
             if edge.label and panel.edge_labels_visible:
                 axis.text(
-                    edge.label_anchor.x,
-                    edge.label_anchor.y,
+                    *center,
                     edge.label,
                     ha="center",
                     va="center",
@@ -2035,25 +1999,12 @@ def _draw_heatmap(figure: Figure, frame: Any, preparation: ScientificPreparation
         width = min(width, 0.76)
     height = origin_style.layer_height_percent / 100.0
     axis = figure.add_axes([left, bottom, width, height], facecolor="white")
-    finite = values[np.isfinite(values)]
-    signed = bool(finite.size and float(np.min(finite)) < 0.0 < float(np.max(finite)))
-    if signed:
-        magnitude = max(abs(float(np.min(finite))), abs(float(np.max(finite))))
-        image = axis.imshow(
-            values,
-            aspect="auto",
-            interpolation="nearest",
-            cmap="RdBu_r",
-            vmin=-magnitude,
-            vmax=magnitude,
-        )
-    else:
-        image = axis.imshow(
-            values,
-            aspect="auto",
-            interpolation="nearest",
-            cmap="viridis",
-        )
+    name = origin_style.heatmap_palette
+    lo, hi = matrix_limits(name, float(np.nanmin(values)), float(np.nanmax(values)))
+    image = axis.imshow(
+        values, aspect="auto", interpolation="nearest",
+        cmap=mpl.colors.ListedColormap(matrix_colors(name)), vmin=lo, vmax=hi,
+    )
     axis.set_xticks(np.arange(len(series_labels)), layout.x_display_labels)
     axis.set_yticks(np.arange(len(categories)), layout.y_display_labels)
     if preparation.template_id == "heatmap":
@@ -2121,7 +2072,7 @@ def _draw_heatmap(figure: Figure, frame: Any, preparation: ScientificPreparation
             height,
         ]
     )
-    colorbar = figure.colorbar(image, cax=color_axis)
+    colorbar = figure.colorbar(image, cax=color_axis, ticks=np.linspace(lo, hi, 6))
     colorbar.ax.tick_params(
         labelsize=layout.colorbar_label_size_pt * preview_scale,
         length=style.major_tick_pt * 0.75,
@@ -2303,6 +2254,7 @@ def _build_scientific_preview_figure(preparation: ScientificPreparation) -> Figu
     if spec.plot_kind == "event_raster":
         figure, axis = _new_figure(preparation, frozen_geometry=True)
         _style_axis(axis)
+        axis.spines[["top", "right"]].set_visible(False)
         plan, layout = spec.event_raster_plan, spec.event_raster_layout
         if plan is None or layout is None:
             raise ScientificPreviewError("event_raster_plan_missing", "The frozen event/trial layout is missing.")
@@ -2334,12 +2286,13 @@ def _build_scientific_preview_figure(preparation: ScientificPreparation) -> Figu
     if spec.plot_kind == "signal_stack":
         figure, axis = _new_figure(preparation, frozen_geometry=True)
         _style_axis(axis)
+        axis.spines[["top", "right"]].set_visible(False)
         plan, layout = spec.signal_stack_plan, spec.signal_stack_layout
         if plan is None or layout is None:
             raise ScientificPreviewError("signal_plan_missing", "The frozen signal layout is missing.")
         style = _preview_style(figure)
         origin_style = spec.display_plan.figure_style
-        colors = interpolate_hex_colors("#24485A", "#207E80", len(plan.channel_order))
+        colors = series_palette_colors(origin_style.palette_name, len(plan.channel_order))
         offsets = dict(plan.offsets)
         for (label, rows), color in zip(plan.channel_rows, colors, strict=True):
             values = frame.iloc[list(rows)]
@@ -2403,6 +2356,7 @@ def _build_scientific_preview_figure(preparation: ScientificPreparation) -> Figu
     if spec.plot_kind == "flim_phasor":
         figure, axis = _new_figure(preparation)
         _style_axis(axis)
+        axis.spines[["top", "right"]].set_visible(False)
         _draw_flim_phasor_preview(axis, frame, preparation)
         _apply_font_contract(figure)
         return figure
@@ -2502,6 +2456,11 @@ def _build_scientific_preview_figure(preparation: ScientificPreparation) -> Figu
         if spec.plot_kind in {"diagnostic_curve", "calibration_curve"}:
             axis.set_aspect("equal", adjustable="box")
         _add_legend(axis, right_axis, preparation)
+    if spec.display_plan.figure_style.open_axes:
+        axis.spines["top"].set_visible(False)
+        axis.spines["right"].set_visible(False)
+        if right_axis is not None:
+            right_axis.spines["top"].set_visible(False)
     _apply_font_contract(figure)
     return figure
 

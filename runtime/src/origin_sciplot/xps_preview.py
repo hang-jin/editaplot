@@ -19,11 +19,7 @@ from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.figure import Figure
 from matplotlib.ticker import AutoMinorLocator, FixedLocator, FuncFormatter, MaxNLocator, NullLocator
 
-from origin_sciplot.origin_backend.base_style_contract import (
-    FIXED_ORIGIN_STYLE,
-    origin_points_to_preview_points,
-    page_size_inches,
-)
+from origin_sciplot.origin_backend.base_style_contract import origin_points_to_preview_points
 from origin_sciplot.xps_adaptive import XpsProfile, XpsSeries, build_axis_plan
 from origin_sciplot.xps_workflow import XpsWorkflowError, load_xps_frame, xps_y_axis_title
 
@@ -58,61 +54,7 @@ mpl.rcParams.update(
 )
 
 
-RAW_COLOR = "#0F4D92"
-FIXED_RAW_COLOR = "#767676"
-BACKGROUND_COLOR = "#606060"
-FIXED_BACKGROUND_COLOR = "#6F6887"
-ENVELOPE_COLOR = "#B64342"
-FIXED_ENVELOPE_COLOR = "#D62728"
-FIXED_COMPONENT_COLORS = ("#4C78A8", "#59A14F", "#E7A1AE", "#E39C37")
-COMPONENT_COLORS = (
-    "#3E9E96",
-    "#7C6CCF",
-    "#C7766A",
-    "#C49A2C",
-    "#5B8FD6",
-    "#8A5CA8",
-    "#6F8E5E",
-    "#767676",
-)
-COMPONENT_FILL_COLORS = (
-    "#7BCDC4",
-    "#A59ADE",
-    "#D69A8D",
-    "#D5B24A",
-    "#8DB7E8",
-    "#CAA3D5",
-    "#BBD6B2",
-    "#B0B0B0",
-)
-
 PREVIEW_WIDTH_IN = 7.2
-PREVIEW_HEIGHT_IN = PREVIEW_WIDTH_IN * page_size_inches(FIXED_ORIGIN_STYLE)[1] / page_size_inches(
-    FIXED_ORIGIN_STYLE
-)[0]
-PREVIEW_AXIS_TITLE_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.axis_title_size_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_TICK_LABEL_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.tick_label_size_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_LEGEND_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.legend_size_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_PLOT_LINE_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.plot_line_width_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_FRAME_LINE_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.frame_line_width_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_MAJOR_TICK_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.major_tick_length_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_MINOR_TICK_PT = origin_points_to_preview_points(
-    FIXED_ORIGIN_STYLE.minor_tick_length_pt, PREVIEW_WIDTH_IN
-)
-PREVIEW_RAW_SYMBOL_SIZE_PT = origin_points_to_preview_points(7.0, PREVIEW_WIDTH_IN)
-PREVIEW_RAW_SYMBOL_EDGE_PT = PREVIEW_RAW_SYMBOL_SIZE_PT * 0.25
 
 
 class XpsPreviewError(ValueError):
@@ -138,7 +80,6 @@ class _XpsPreviewStyle:
     axis_title_pt: float
     tick_label_pt: float
     legend_pt: float
-    plot_line_pt: float
     frame_line_pt: float
     major_tick_pt: float
     minor_tick_pt: float
@@ -154,19 +95,19 @@ def _resolved_preview_style(preparation: XpsPreparation) -> _XpsPreviewStyle:
     def scaled(points: float) -> float:
         return origin_points_to_preview_points(points, width_in, style)
 
-    raw_symbol = scaled(7.0)
+    visual = preparation.visual_contract
+    raw_symbol = scaled(visual.raw_symbol_pt or 7.0)
     return _XpsPreviewStyle(
         width_in=width_in,
         height_in=height_in,
         axis_title_pt=scaled(style.axis_title_size_pt),
         tick_label_pt=scaled(style.tick_label_size_pt),
         legend_pt=scaled(style.legend_size_pt),
-        plot_line_pt=scaled(style.plot_line_width_pt),
         frame_line_pt=scaled(style.frame_line_width_pt),
         major_tick_pt=scaled(style.major_tick_length_pt),
         minor_tick_pt=scaled(style.minor_tick_length_pt),
         raw_symbol_pt=raw_symbol,
-        raw_symbol_edge_pt=raw_symbol * 0.25,
+        raw_symbol_edge_pt=raw_symbol * (visual.raw_edge_percent / 200 if visual.raw_symbol_pt else 0.25),
     )
 
 
@@ -403,6 +344,7 @@ def _draw_preview_series(
     preview_style: _XpsPreviewStyle,
 ) -> None:
     fixed = preparation.plot_spec.visual_profile == "fixed_c1s_publication"
+    visual = preparation.visual_contract
     background = next((view.values for view in views if view.spec.role == "background"), None)
 
     # Fills are deliberately subordinate and are drawn before every line.
@@ -423,7 +365,7 @@ def _draw_preview_series(
                 * (1.0 - preparation.visual_contract.figure_style.fill_transparency_percent / 100.0),
                 zorder=1.0 + view.component_index * 0.01,
             )
-        elif view.spec.role == "raw" and not fixed:
+        elif view.spec.role == "raw" and not fixed and not visual.raw_symbol_pt:
             _draw_single_fill(
                 axis,
                 x,
@@ -441,6 +383,9 @@ def _draw_preview_series(
     for view in sorted(views, key=lambda item: draw_order.get(item.spec.role, 4)):
         role = view.spec.role
         label = _clean_label(view.spec.label)
+        width = origin_points_to_preview_points(
+            visual.width_for(role), preview_style.width_in, visual.figure_style
+        )
         if role == "component":
             if view.component_index is None:
                 raise XpsPreviewError(
@@ -451,7 +396,7 @@ def _draw_preview_series(
                 x,
                 view.values,
                 color=_series_color(preparation, view),
-                linewidth=preview_style.plot_line_pt,
+                linewidth=width,
                 label=label,
                 zorder=3,
             )
@@ -460,7 +405,7 @@ def _draw_preview_series(
                 x,
                 view.values,
                 color=_series_color(preparation, view),
-                linewidth=preview_style.plot_line_pt,
+                linewidth=width,
                 label=label,
                 zorder=4,
             )
@@ -469,13 +414,13 @@ def _draw_preview_series(
                 x,
                 view.values,
                 color=_series_color(preparation, view),
-                linewidth=preview_style.plot_line_pt,
+                linewidth=width,
                 label=label,
                 zorder=6,
             )
-        elif role == "raw" and fixed:
+        elif role == "raw" and (fixed or visual.raw_symbol_pt):
             finite = np.flatnonzero(np.isfinite(x) & np.isfinite(view.values))
-            if finite.size > 400:
+            if fixed and finite.size > 400:
                 finite = finite[np.linspace(0, finite.size - 1, 400, dtype=int)]
             axis.scatter(
                 x[finite],
@@ -493,7 +438,7 @@ def _draw_preview_series(
                 x,
                 view.values,
                 color=_series_color(preparation, view),
-                linewidth=preview_style.plot_line_pt,
+                linewidth=width,
                 alpha=0.95,
                 label=label,
                 zorder=5,
@@ -540,7 +485,11 @@ def _build_xps_preview_figure(preparation: XpsPreparation) -> Figure:
         labelpad=9,
     )
     if not fixed:
-        axis.yaxis.set_label_coords(-0.245, 0.5)
+        # A layer-relative offset clips the label on narrow margins and
+        # drifts into the tick labels when a separate legend column is used.
+        style = preparation.visual_contract.figure_style
+        center = 1.0 - (style.layer_top_percent + style.layer_height_percent / 2) / 100.0
+        axis.yaxis.set_label_coords(1.1 / style.page_width_cm, center, transform=figure.transFigure)
 
     ticks = _axis_major_ticks(axis_plan)
     if ticks:
@@ -591,8 +540,9 @@ def _build_xps_preview_figure(preparation: XpsPreparation) -> Figure:
         )
 
     axis.grid(False, which="both")
-    for spine in axis.spines.values():
-        spine.set_visible(True)
+    open_axes = preparation.visual_contract.figure_style.open_axes
+    for side, spine in axis.spines.items():
+        spine.set_visible(not open_axes or side in {"bottom", "left"})
         spine.set_linewidth(preview_style.frame_line_pt)
 
     handles, labels = axis.get_legend_handles_labels()
@@ -625,7 +575,7 @@ def _build_xps_preview_figure(preparation: XpsPreparation) -> Figure:
             prop={
                 "family": ["Arial", "Microsoft YaHei", "SimHei"],
                 "size": preview_style.legend_pt,
-                "weight": "bold",
+                "weight": "bold" if fixed else "normal",
             },
             **legend_kwargs,
         )
@@ -637,8 +587,8 @@ def _build_xps_preview_figure(preparation: XpsPreparation) -> Figure:
             if visual.legend_position == "outside_right" and visual.legend_visible
             else min(0.99, (style.layer_left_percent + style.layer_width_percent) / 100.0)
         ),
-        bottom=0.15,
-        top=0.97,
+        bottom=1.0 - (style.layer_top_percent + style.layer_height_percent) / 100.0,
+        top=1.0 - style.layer_top_percent / 100.0,
     )
     return figure
 

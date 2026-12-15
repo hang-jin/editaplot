@@ -59,24 +59,12 @@ FIXED_C1S_LABELS = {
 _FIXED_COMPONENT_COLORS = ("#4C78A8", "#59A14F", "#E7A1AE", "#E39C37")
 _FIXED_COMPONENT_FILL_COLORS = ("#7FA8D1", "#8FC987", "#F0C4CB", "#EDBD78")
 _ADAPTIVE_COMPONENT_COLORS = (
-    "#3E9E96",
-    "#7C6CCF",
-    "#C7766A",
-    "#C49A2C",
-    "#5B8FD6",
-    "#8A5CA8",
-    "#6F8E5E",
-    "#767676",
+    "#147D80", "#C08132", "#7962A8", "#376CA0",
+    "#915678", "#658041", "#487C92", "#8F6746",
 )
 _ADAPTIVE_COMPONENT_FILL_COLORS = (
-    "#7BCDC4",
-    "#A59ADE",
-    "#D69A8D",
-    "#D5B24A",
-    "#8DB7E8",
-    "#CAA3D5",
-    "#BBD6B2",
-    "#B0B0B0",
+    "#78C5BE", "#F0BD80", "#B9A7D7", "#93BBDC",
+    "#D7A6C0", "#B7CD8D", "#9CC7D2", "#D7B899",
 )
 
 
@@ -239,11 +227,26 @@ class XpsVisualContract:
     legend_position: XpsLegendPosition = "inside"
     legend_visible: bool = True
     legend_frame: bool = False
+    role_widths_pt: tuple[tuple[str, float], ...] = ()
+    raw_symbol_pt: float = 0.0
+    raw_edge_percent: float = 30.0
+
+    def width_for(self, role: str) -> float:
+        return dict(self.role_widths_pt).get(role, self.figure_style.plot_line_width_pt)
 
     def to_dict(self) -> dict[str, object]:
+        style = self.figure_style.to_dict()
+        # Historical fixed C1s forms predate the adaptive axis-side field.
+        if self.profile_name == "xps_fixed_c1s_publication" and not style.get("open_axes"):
+            style.pop("open_axes", None)
         return {
+            **({"role_widths_pt": dict(self.role_widths_pt)} if self.role_widths_pt else {}),
+            **(
+                {"raw_symbol_pt": self.raw_symbol_pt, "raw_edge_percent": self.raw_edge_percent}
+                if self.raw_symbol_pt else {}
+            ),
             "profile_name": self.profile_name,
-            "figure_style": self.figure_style.to_dict(),
+            "figure_style": style,
             "palette_id": self.palette_id,
             "raw_color": self.raw_color,
             "raw_fill_color": self.raw_fill_color,
@@ -259,41 +262,54 @@ class XpsVisualContract:
         }
 
 
-def _default_xps_visual_contract(profile: VisualProfile) -> XpsVisualContract:
+def _default_xps_visual_contract(
+    profile: VisualProfile, *, has_envelope: bool, row_count: int
+) -> XpsVisualContract:
     fixed = profile == "fixed_c1s_publication"
-    left = 14.0 if fixed else 23.0
-    width = 85.01 if fixed else 76.01
+    # Separate observations from a supplied fit. Dense scans keep every row
+    # as a trace instead of thinning symbols or subsampling measurements.
+    raw_symbol = 0.0
+    if not fixed and has_envelope and row_count <= 300:
+        raw_symbol = 5.0 if row_count <= 120 else 3.5
+    left = 14.0 if fixed else 19.5
+    width = 85.01 if fixed else 77.0
     style = AdaptiveOriginStyle(
         profile_name=f"xps_{profile}",
         page_width_cm=22.31,
         page_height_cm=16.82,
         layer_left_percent=left,
-        layer_top_percent=2.995,
+        layer_top_percent=2.995 if fixed else 4.5,
         layer_width_percent=width,
-        layer_height_percent=82.51,
-        axis_title_size_pt=26.0,
-        tick_label_size_pt=24.0,
-        legend_size_pt=24.0,
-        plot_line_width_pt=5.0,
-        frame_line_width_pt=3.0,
-        major_tick_length_pt=7.0,
-        minor_tick_length_pt=4.0,
+        layer_height_percent=82.51 if fixed else 80.0,
+        axis_title_size_pt=26.0 if fixed else 20.0,
+        tick_label_size_pt=24.0 if fixed else 17.0,
+        legend_size_pt=24.0 if fixed else 16.0,
+        plot_line_width_pt=5.0 if fixed else 2.4,
+        frame_line_width_pt=3.0 if fixed else 1.2,
+        major_tick_length_pt=7.0 if fixed else 5.0,
+        minor_tick_length_pt=4.0 if fixed else 2.5,
         x_major_step=2.0,
         x_minor_ticks_between_majors=1,
-        x_title_upshift_page_percent=3.0,
-        fill_transparency_percent=0.0,
+        x_title_upshift_page_percent=3.0 if fixed else 0.5,
+        fill_transparency_percent=0.0 if fixed else 18.0,
         palette_name="xps_semantic_default",
+        open_axes=not fixed,
     )
     return XpsVisualContract(
         profile_name=f"xps_{profile}",
         figure_style=style,
         palette_id="xps_semantic_default",
         # Keep the verified fixed-C1s Origin default as the parity anchor.
-        raw_color="#808080" if fixed else "#0F4D92",
-        raw_fill_color="#7884B4",
-        background_color="#6F6887" if fixed else "#606060",
-        envelope_color="#D62728" if fixed else "#B64342",
+        raw_color="#808080" if fixed else "#34434D",
+        raw_fill_color="#7884B4" if fixed else "#CADCE2",
+        background_color="#6F6887" if fixed else "#737F87",
+        envelope_color="#D62728" if fixed else "#BE403D",
         residual_color="#5B6770",
+        role_widths_pt=() if fixed else (
+            ("component", 1.65), ("background", 1.2),
+            ("raw", 1.5 if has_envelope else 2.4), ("envelope", 2.4),
+        ),
+        raw_symbol_pt=raw_symbol,
         component_colors=(
             _FIXED_COMPONENT_COLORS if fixed else _ADAPTIVE_COMPONENT_COLORS
         ),
@@ -1078,7 +1094,9 @@ def prepare_xps(
         residual_policy="preserve_not_plotted",
         helpers=helpers,
     )
-    visual_contract = _default_xps_visual_contract(profile)
+    visual_contract = _default_xps_visual_contract(
+        profile, has_envelope=envelope is not None, row_count=len(rows)
+    )
     warnings, confidence = _warnings_and_confidence(
         detection, roles, component_basis, loaded.ignored_empty_rows, raw_role_inferred
     )

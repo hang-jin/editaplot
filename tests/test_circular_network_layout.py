@@ -97,7 +97,8 @@ def test_multi_panel_layout_shares_coordinates_and_global_weight_scale() -> None
     }
     assert widths[("2000–2010", "Risk", "Exposure")] == pytest.approx(MIN_LINE_WIDTH_PT)
     assert widths[("2000–2010", "Exposure", "Risk")] == pytest.approx(MAX_LINE_WIDTH_PT)
-    assert widths[("2010–2020", "Hazard", "Risk")] == pytest.approx(2.7)
+    midpoint = (MIN_LINE_WIDTH_PT + MAX_LINE_WIDTH_PT) / 2
+    assert widths[("2010–2020", "Hazard", "Risk")] == pytest.approx(midpoint)
 
 
 def test_reciprocal_edges_use_opposite_curvature_and_separate_paths() -> None:
@@ -188,7 +189,8 @@ def test_equal_weights_use_midpoint_stroke_width() -> None:
         ),
     )
 
-    assert [edge.line_width_pt for edge in plan.panels[0].edges] == pytest.approx([2.7, 2.7])
+    midpoint = (MIN_LINE_WIDTH_PT + MAX_LINE_WIDTH_PT) / 2
+    assert [edge.line_width_pt for edge in plan.panels[0].edges] == pytest.approx([midpoint] * 2)
 
 
 def test_edge_label_visibility_is_frozen_at_the_per_panel_density_limit() -> None:

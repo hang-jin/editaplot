@@ -14,7 +14,7 @@ retain empty lanes and conditions without creating placeholder points or plots.
 
 Use one fresh single-layer native Scatter graph. For each condition with events, bind an editable
 Scatter plot (PID 201) to helper X=`SourceTime`, Y=`TrialOrdinal`; use symbol kind 10, interior 1,
-the frozen physical marker size and 22% edge setting. Do not connect marks or embed a bitmap.
+the frozen physical marker size and 35% edge setting. Do not connect marks or embed a bitmap.
 Helpers belong only in memory and OPJU worksheets, never in the source file. `SourceRow` is the
 1-based parsed data-row position, excluding the header and fully empty rows removed by the loader;
 inventory rows count toward that position but are not plotted. Internal plan row indices are 0-based.
@@ -32,7 +32,7 @@ without events. Freeze a compatible selected palette ID and exact condition-to-H
 source-first condition order; empty conditions still reserve their colors. Use white background,
 Arial 20 pt axis titles, 17 pt ticks/direct text and a 1.1 pt frame. Adapt physical page/layer
 dimensions to trial density, multiline labels and condition count instead of shrinking fonts.
-Derive marker size from lane height (maximum 6 pt). Keep labels legible, unclipped and outside
+Derive marker size from lane height (maximum 8 pt). Keep labels legible, unclipped and outside
 the event field; do not add decorative grids, statistics, event detection, PSTH or rates.
 
 Keep the native YL title information hidden and show the same wording as the ordinary editable

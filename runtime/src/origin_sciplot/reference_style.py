@@ -211,6 +211,8 @@ def _item(
 
 def _verified_legend_position(preparation: ScientificPreparation) -> str:
     spec = preparation.plot_spec
+    if spec.display_plan.figure_style.profile_name.endswith("-external-legend"):
+        return "outside_right"
     if spec.plot_kind in {"percent_stacked_bar", "pie"}:
         return "outside_right"
     if spec.plot_kind == "grouped_box":

@@ -1,7 +1,7 @@
 # Time–frequency visual contract
 
 One native editable PID105 matrix, numeric physical axes, all supplied cell values, and a detached
-101-level viridis scale. No categorical relabelling, smoothing, interpolation, event arrows,
+101-level sequential navy–teal–ivory scale. No categorical relabelling, smoothing, interpolation, event arrows,
 per-cell numbers, significance masks, or synthetic baseline/reference are added.
 
 Freeze the actual cell-edge limits, numeric tick steps, exact HEX ramp, and physical page/layer

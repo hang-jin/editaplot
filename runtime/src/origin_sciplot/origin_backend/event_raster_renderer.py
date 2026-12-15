@@ -141,7 +141,7 @@ def _verify_event_axes(op: Any, layer: Any, preparation: ScientificPreparation) 
             ):
                 raise OriginDrawError(f"Origin event {name}.{prop} differs from its frozen coordinate plan.")
         for prop, expected in (
-            ("showAxes", 3),
+            ("showAxes", 1 if style.open_axes else 3),
             ("atZero", 0),
             ("label.table", 0),
             ("type", 1),

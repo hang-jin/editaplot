@@ -12,16 +12,21 @@ from dataclasses import dataclass
 import numpy as np
 
 from .shap_composite import ShapCompositeError, ShapCompositePlan
-from .shap_layout import ShapCompositeRegion, resolve_shap_mean_axis
+from .shap_layout import (
+    SHAP_FEATURE_VALUE_COLORS,
+    SHAP_GROUP_COLORS,
+    ShapCompositeRegion,
+    resolve_shap_mean_axis,
+)
 
-DASHBOARD_LAYOUT_VERSION = "shap-dashboard-layout-v1"
+DASHBOARD_LAYOUT_VERSION = "shap-dashboard-layout-v2"
 DASHBOARD_PALETTES = {
-    "blue_red": ("#236887", "#76B5C5", "#F4F1E9", "#CA7166", "#8E2245"),
+    "blue_red": SHAP_FEATURE_VALUE_COLORS,
     "viridis": ("#440154", "#414487", "#2A788E", "#22A884", "#7AD151", "#FDE725"),
-    "red_blue": ("#A62A43", "#E58E73", "#F6EDBB", "#92C5DE", "#36558F"),
+    "red_blue": ("#A12D4C", "#CA6E46", "#D0B467", "#5DA4B5", "#354E89"),
 }
 DASHBOARD_MODES = tuple(f"dashboard_{key}" for key in DASHBOARD_PALETTES)
-GROUP_COLORS = ("#607D82", "#D39A58", "#BF416A", "#80709A", "#739B5D")
+GROUP_COLORS = SHAP_GROUP_COLORS
 
 
 @dataclass(frozen=True)
@@ -67,7 +72,7 @@ def build_dashboard_plan(plan: ShapCompositePlan, palette_id: str) -> ShapDashbo
     ring_order: list[str] = []
     for group in plan.group_order:
         members = [f for f in plan.feature_order if groups[f] == group]
-        ramp = color_ramp((group_map[group], "#DDE4E2"), max(2, len(members) + 1))
+        ramp = color_ramp((group_map[group], "#D0DCDC"), max(2, len(members) + 1))
         for i, feature in enumerate(members):
             feature_colors.append((feature, ramp[i]))
             ring_order.append(feature)
@@ -162,7 +167,10 @@ def draw_dashboard_preview(figure, frame, preparation) -> None:
         normalized = shap_within_feature_color_values(
             subset, spec.category_column, spec.series[0].color_column
         )
-        beeswarm.scatter(x, y + offset, c=normalized, cmap=cmap, vmin=0, vmax=1, s=10, linewidths=0)
+        beeswarm.scatter(
+            x, y + offset, c=normalized, cmap=cmap, vmin=0, vmax=1,
+            s=spec.display_plan.marker_size_pt**2, linewidths=0,
+        )
     beeswarm.axvline(0, color="#879398", linewidth=0.8)
     beeswarm.set_ylim(0.5, count + 0.5)
     beeswarm.set_xlim(spec.axis_plan.x_from, spec.axis_plan.x_to)
@@ -170,11 +178,14 @@ def draw_dashboard_preview(figure, frame, preparation) -> None:
     beeswarm.set_xlabel("SHAP value (impact on model output)")
     for axis in (importance, beeswarm):
         axis.spines[["top", "right"]].set_visible(False)
-        axis.tick_params(labelsize=11)
+        axis.tick_params(labelsize=style.tick_label_size_pt)
+        axis.xaxis.label.set_size(style.axis_title_size_pt)
     cax = figure.add_axes(regions["colorbar"].matplotlib_bounds(), label="dashboard_colorbar")
     colorbar = figure.colorbar(ScalarMappable(norm=colors.Normalize(0, 1), cmap=cmap), cax=cax)
     colorbar.set_ticks([0, 1], labels=["Low", "High"])
-    colorbar.set_label("Relative feature value")
+    colorbar.set_label("Feature value", fontsize=style.legend_size_pt, fontweight="bold")
+    colorbar.ax.yaxis.set_label_position("left")
+    colorbar.ax.tick_params(labelsize=style.tick_label_size_pt)
     ring_axis = figure.add_axes(regions["rings"].matplotlib_bounds(), label="dashboard_rings")
     ring_axis.pie(
         [v for _, v in dashboard.ring_group_percentages],

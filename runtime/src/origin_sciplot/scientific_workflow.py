@@ -4589,6 +4589,19 @@ def _build_shap_summary_spec(
         max_label_length=max(map(len, category_order), default=0),
         signed_values=True,
     )
+    # Preserve the physical data field when the summary also needs a group key.
+    from .shap_layout import GROUP_COLUMN_CM
+
+    width = style.page_width_cm
+    if shap_plan.profile == "beeswarm_mean_abs_grouped":
+        width += GROUP_COLUMN_CM
+    left = style.layer_left_percent * style.page_width_cm / width
+    style = replace(
+        style, page_width_cm=round(width, 2), layer_left_percent=left,
+        layer_width_percent=96.0 - left, frame_line_width_pt=1.2,
+        major_tick_length_pt=4.5, bar_border_width_pt=0.8,
+        inset_axis_title_size_pt=16, inset_tick_label_size_pt=15,
+    )
     warnings = ["feature_value_color_normalized_within_feature"]
     if shap_plan.mean_abs_source == "derived_from_supplied_shap":
         warnings.append("mean_abs_shap_derived_from_supplied_rows_requires_confirmation")
@@ -4661,7 +4674,8 @@ def _build_shap_dashboard_spec(frame, assignments, plot_mode):
     label_length = max(map(len, spec.category_order))
     style = replace(
         spec.display_plan.figure_style,
-        profile_name="shap-dashboard", page_width_cm=max(36.0, min(48.0, 30 + label_length * 0.5)),
+        profile_name="shap-dashboard", page_width_cm=max(38.0, min(48.0, 30 + label_length * 0.5)),
+        layer_left_percent=24, layer_width_percent=72,
         page_height_cm=max(27.0, min(40.0, 17 + count * 0.85)),
         axis_title_size_pt=18, tick_label_size_pt=15, legend_size_pt=15,
         inset_axis_title_size_pt=16, inset_tick_label_size_pt=14,
@@ -4670,7 +4684,7 @@ def _build_shap_dashboard_spec(frame, assignments, plot_mode):
         spec, plot_mode=plot_mode, shap_dashboard=dashboard,
         color_rule=f"within_feature_minmax_{dashboard.palette_id}",
         axis_plan=replace(spec.axis_plan, y_to=count + 0.5),
-        display_plan=replace(spec.display_plan, marker_size_pt=3.2, figure_style=style),
+        display_plan=replace(spec.display_plan, marker_size_pt=5.4, figure_style=style),
     ), (*warnings, "feature_percentages_and_nested_rings_require_confirmation")
 
 
@@ -4802,7 +4816,7 @@ def _build_forest_spec(
             x_scale="linear",
             y_scale="linear",
             display_transform="identity",
-            display_plan=ScientificDisplayPlan(8.0, 0.8, 0.72, figure_style=style),
+            display_plan=ScientificDisplayPlan(11.0, 0.8, 0.72, figure_style=style),
             axis_plan=ScientificAxisPlan(
                 x_axis[0],
                 x_axis[1],
@@ -5330,6 +5344,7 @@ def _build_material_spectrum_spec(
         plot_kind=template_id,
         row_count=len(frame),
         series_count=len(series),
+        max_legend_label_length=_legend_label_length(series),
     )
     return (
         ScientificPlotSpec(
@@ -5397,6 +5412,7 @@ def _build_pl_spec(
         plot_kind=plot_kind,
         row_count=len(frame),
         series_count=len(observed),
+        max_legend_label_length=_legend_label_length(tuple(observed)),
     )
     marker_size_pt = 6.5 if mode == "trpl" else (0.0 if len(observed) > 1 or len(frame) > 80 else 4.8)
     return (
@@ -5503,6 +5519,7 @@ def _build_uv_vis_spec(
         plot_kind="uv_vis",
         row_count=len(frame),
         series_count=len(signals),
+        max_legend_label_length=_legend_label_length(tuple(signals)),
     )
     marker_size_pt = 0.0 if len(signals) > 1 or len(frame) > 80 else 4.8
     return (
@@ -6213,7 +6230,7 @@ def _automatic_time_frequency_mapping(loaded: LoadedTable) -> _AutoMapping:
 def _build_time_frequency_spec(
     frame: pd.DataFrame, assignments: dict[str, str]
 ) -> tuple[ScientificPlotSpec, tuple[str, ...]]:
-    from .shap_dashboard import DASHBOARD_PALETTES, color_ramp
+    from .shap_dashboard import color_ramp
 
     columns = tuple(_require_one(assignments, role) for role in ("x", "frequency_axis", "series"))
     units = []
@@ -6239,8 +6256,8 @@ def _build_time_frequency_spec(
             *plan.x_range, _nice_number(abs(plan.x_range[1] - plan.x_range[0]) / 7, round_value=True),
             *plan.y_range, _nice_number(abs(plan.y_range[1] - plan.y_range[0]) / 5, round_value=True),
         ),
-        time_frequency_plan=plan, color_rule="sequential_viridis_101",
-        color_scale_hex=color_ramp(DASHBOARD_PALETTES["viridis"]),
+        time_frequency_plan=plan, color_rule="sequential_night_tide_101",
+        color_scale_hex=color_ramp(("#17213F", "#274F76", "#157E8A", "#50B39F", "#D0D878", "#FFF3BC")),
     ), ("supplied_time_frequency_only_no_signal_processing",)
 
 
@@ -6294,13 +6311,13 @@ def _build_phasor_spec(
         layer_left_percent=3.5 / page_width * 100, layer_top_percent=1.5 / page_height * 100,
         layer_width_percent=plot_width / page_width * 100,
         layer_height_percent=plot_height / page_height * 100,
-        plot_line_width_pt=2.0, frame_line_width_pt=1.3, palette_name="publication_signal",
+        plot_line_width_pt=2.4, frame_line_width_pt=1.2, palette_name="ink_trace", open_axes=True,
         x_title_upshift_page_percent=0.0,
     )
     return ScientificPlotSpec(
         plot_kind="flim_phasor", plot_mode="default", x_column=g_column, category_column=group_column,
         series=series, x_title="G", y_title="S", y2_title=None, x_scale="linear", y_scale="linear",
-        display_transform="identity", display_plan=ScientificDisplayPlan(4.0, 0.8, 0.7, figure_style=style),
+        display_transform="identity", display_plan=ScientificDisplayPlan(5.8, 0.8, 0.7, figure_style=style),
         axis_plan=ScientificAxisPlan(
             *plan.x_range, _nice_number((plan.x_range[1] - plan.x_range[0]) / 5.0, round_value=True),
             *plan.y_range, _nice_number((plan.y_range[1] - plan.y_range[0]) / 5.0, round_value=True),

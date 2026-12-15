@@ -14,7 +14,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from ..scientific_visual import interpolate_hex_colors
+from ..scientific_visual import series_palette_colors
 from ..scientific_workflow import ScientificPreparation
 from ..signal_stack import SignalStackPlan, build_signal_stack_plan
 from ..signal_stack_layout import build_signal_stack_layout
@@ -186,7 +186,7 @@ def _verify_signal_axes(op: Any, layer: Any, style: Any, layout: dict[str, Any])
             if not math.isfinite(actual) or not math.isclose(actual, expected, rel_tol=1e-10, abs_tol=1e-12):
                 raise OriginDrawError(f"Origin signal {axis}.{prop} differs from its frozen axis plan.")
         for prop, expected in (
-            ("showAxes", 3),
+            ("showAxes", 1 if style.open_axes else 3),
             ("atZero", 0),
             ("label.table", 0),
             ("type", 1),  # Native LabTalk axis type 1 is linear.
@@ -248,7 +248,7 @@ def build_signal_stack_graph(
     template_cleanup = _clear_fresh_layer_objects(layer)
     _apply_page_layer(op, graph, layer, dual_y=False, preparation=preparation)
     graph.set_int("background", op.ocolor("#FFFFFF"))
-    colors = interpolate_hex_colors("#24485A", "#207E80", len(channels))
+    colors = series_palette_colors(style.palette_name, len(channels))
     plots: dict[str, Any] = {}
     helpers = []
     for index, ((label, data), color) in enumerate(zip(channels, colors, strict=True), start=1):

@@ -794,6 +794,14 @@ class ReleaseAudit:
                 self.fail("asset_provenance_duplicate", "Asset path is repeated.", relative)
             by_path[relative] = record
 
+        entries = sorted((path, str(row.get("sha256"))) for path, row in by_path.items())
+        digest = hashlib.sha256(json.dumps(entries, separators=(",", ":")).encode()).hexdigest()
+        if not isinstance(review, dict) or review.get("asset_set_sha256") != digest:
+            self.fail(
+                "asset_review_digest_mismatch",
+                "The reviewed file set differs from the current asset inventory.",
+                manifest_relative,
+            )
         expected_count = int(spec["expected_asset_count"])
         if manifest.get("asset_count") != len(records) or len(records) != expected_count:
             self.fail(

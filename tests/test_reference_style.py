@@ -224,7 +224,7 @@ def test_unverified_cosmetics_are_rejected_and_template_defaults_survive() -> No
             palette_id=None,
             line_weight="adaptive",
             marker_density="adaptive",
-            legend_position="outside_right",
+            legend_position="inside",
             legend_frame=True,
             grid="major_only",
             background="black",

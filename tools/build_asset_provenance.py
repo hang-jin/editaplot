@@ -81,6 +81,23 @@ def _classification(relative: str) -> str:
     raise RuntimeError(f"Unclassified public asset: {relative}")
 
 
+def asset_set_digest(records: list[dict[str, object]]) -> str:
+    entries = sorted((str(record["path"]), str(record["sha256"])) for record in records)
+    return hashlib.sha256(json.dumps(entries, ensure_ascii=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def review_record(records: list[dict[str, object]], approved_digest: str, reviewed_on: str) -> dict:
+    digest = asset_set_digest(records)
+    approved = digest == approved_digest
+    return {
+        "decision": "approved_for_public_source_release" if approved else "pending_author_review",
+        "reviewed_on": reviewed_on if approved else None,
+        "asset_set_sha256": digest,
+        "scope": "all listed CSV and PNG assets; synthetic/generated status, PHI, labels, "
+        "metadata, payment-identifier intent, and redistribution boundary",
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", default=Path(__file__).resolve().parents[1])
@@ -130,14 +147,10 @@ def main() -> int:
             "path": "tools/generate_research_data.py",
             "sha256": _sha256(root / "tools" / "generate_research_data.py"),
         },
-        "human_review": {
-            "decision": "approved_for_public_source_release",
-            "reviewed_on": "2026-10-25",
-            "scope": (
-                "all listed CSV and PNG assets; synthetic/generated status, PHI, labels, "
-                "metadata, payment-identifier intent, and redistribution boundary"
-            ),
-        },
+        # This exact inventory includes the author's 2026-12-15 gallery review.
+        "human_review": review_record(
+            records, "29cddac7d8f7043719d462cf71c786dd42ad9902933a9489fed38dfc512d3de1", "2026-12-15"
+        ),
         "asset_count": len(records),
         "assets": records,
     }

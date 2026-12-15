@@ -91,8 +91,18 @@ def test_default_xps_preview_artist_contract_does_not_regress(
         style,
     )
     assert axis.lines
-    assert all(line.get_linewidth() == pytest.approx(expected_line_width) for line in axis.lines)
-    assert all(spine.get_visible() for spine in axis.spines.values())
+    for spec in preparation.plot_spec.series:
+        if spec.role in {"raw", "residual"}:
+            continue
+        line = _line_by_label(axis, spec.label)
+        assert line.get_linewidth() == pytest.approx(
+            expected_line_width * visual.width_for(spec.role) / style.plot_line_width_pt
+        )
+    visible = {side for side, spine in axis.spines.items() if spine.get_visible()}
+    if preparation.plot_spec.visual_profile == "fixed_c1s_publication":
+        assert visible == {"bottom", "left", "top", "right"}
+    else:
+        assert visible == {"bottom", "left"}
     assert all(spine.get_linewidth() == pytest.approx(expected_frame_width) for spine in axis.spines.values())
 
     raw_spec = next(spec for spec in preparation.plot_spec.series if spec.role == "raw")
@@ -103,11 +113,13 @@ def test_default_xps_preview_artist_contract_does_not_regress(
         expected_fill_alpha = 0.55
         assert len(axis.images) == len(preparation.roles.components)
     else:
-        raw = _line_by_label(axis, raw_spec.label)
-        assert mcolors.to_rgba(raw.get_color()) == pytest.approx(mcolors.to_rgba(visual.raw_color))
-        assert raw.get_alpha() == pytest.approx(0.95)
-        expected_fill_alpha = 0.42
-        assert len(axis.images) == len(preparation.roles.components) + 1
+        raw = _raw_scatter(axis, raw_spec.label)
+        assert raw.get_facecolors().size == 0
+        assert raw.get_edgecolors()[0] == pytest.approx(mcolors.to_rgba(visual.raw_color))
+        assert len(raw.get_offsets()) == preparation.row_count
+        assert visual.width_for("background") < visual.width_for("component") < visual.width_for("envelope")
+        expected_fill_alpha = 0.42 * (1.0 - style.fill_transparency_percent / 100.0)
+        assert len(axis.images) == len(preparation.roles.components)
 
     observed_fill_alpha = max(float(np.max(image.get_array()[..., 3])) for image in axis.images)
     assert observed_fill_alpha == pytest.approx(expected_fill_alpha)
@@ -203,3 +215,36 @@ def test_xps_preview_supports_outside_right_framed_legend(
         ]
     assert [text.get_text() for text in legend.get_texts()] == expected_labels
     _assert_scientific_axis_contract(styled, axis)
+
+
+def test_adaptive_fit_preserves_measurements_and_title_clearance_at_gallery_size() -> None:
+    preparation = prepare_xps(ROOT / "examples" / "gallery" / "xps_fit.csv")
+    figure = _build_xps_preview_figure(preparation)
+    figure.canvas.draw()
+    axis = figure.axes[0]
+    raw = _raw_scatter(axis, "Raw Counts")
+    assert len(raw.get_offsets()) == preparation.row_count == 201
+    assert len(axis.images) == 3
+    assert axis.get_legend().get_texts()[0].get_fontweight() == "normal"
+    assert axis.spines["left"].get_linewidth() < _line_by_label(axis, "Fit Envelope").get_linewidth()
+    for title, ticks in (
+        (axis.xaxis.label, axis.get_xticklabels()),
+        (axis.yaxis.label, axis.get_yticklabels()),
+    ):
+        bounds = title.get_window_extent()
+        assert figure.bbox.contains(*bounds.min) and figure.bbox.contains(*bounds.max)
+        assert not any(bounds.overlaps(tick.get_window_extent()) for tick in ticks)
+
+
+def test_adaptive_scan_keeps_continuous_trace_without_inventing_a_fit(tmp_path: Path) -> None:
+    source = tmp_path / "scan.csv"
+    source.write_text(
+        "Binding Energy (eV),Raw Counts\n" + "".join(f"{290 - i * 0.1},{100 + i}\n" for i in range(30)),
+        encoding="utf-8",
+    )
+    prep = prepare_xps(source)
+    axis = _build_xps_preview_figure(prep).axes[0]
+    assert prep.visual_contract.raw_symbol_pt == 0
+    assert len(axis.lines) == 1
+    assert len(_line_by_label(axis, "Raw Counts").get_xdata()) == prep.row_count
+    assert len(axis.images) == 1

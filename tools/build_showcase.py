@@ -499,7 +499,16 @@ def build_case(
     confirmation_path = entry / "semantic-confirmation.json"
     source = DATA / case.data_file
     mapping_arguments = []
-    if case.mapping_mode:
+    if case.id == "pl-steady-state":
+        # The neutral teaching headers contain no intensity keyword. Declare
+        # their authored roles here, without changing inference for user files.
+        mapping_path = entry / "column-mapping.json"
+        mapping_path.write_text(json.dumps({
+            "assignments": {"Wavelength (nm)": "x", "Control": "series", "Probe A": "series", "Probe B": "series"},
+            "plot_mode": "steady_state",
+        }), encoding="utf-8", newline="\n")
+        mapping_arguments = ["--mapping-json", str(mapping_path)]
+    elif case.mapping_mode:
         mapping_path = entry / "column-mapping.json"
         mapping_path.write_text(json.dumps({
             "assignments": {"Feature":"feature", "SHAP value":"shap", "Feature value":"feature_value",

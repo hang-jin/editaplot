@@ -13,17 +13,12 @@ from typing import Any
 
 from .shap_composite import SHAP_COMPOSITE_LAYOUT_VERSION, SHAP_COMPOSITE_PROFILES
 
-SHAP_FEATURE_VALUE_COLORS = ("#3B4CC0", "#F7F7F7", "#B40426")
-SHAP_MEAN_ABS_BAR_COLOR = "#B8CADB"
-SHAP_MEAN_ABS_BAR_EDGE_COLOR = "#8FA9BE"
-SHAP_ZERO_LINE_COLOR = "#737A80"
-SHAP_GROUP_COLORS = (
-    "#DDE8F2",
-    "#BED3E3",
-    "#91B7CE",
-    "#6399B7",
-    "#3C7698",
-)
+SHAP_FEATURE_VALUE_COLORS = ("#1F5188", "#3C94AB", "#A2B0BB", "#CC6771", "#972449")
+SHAP_MEAN_ABS_BAR_COLOR = "#BECFD6"
+SHAP_MEAN_ABS_BAR_EDGE_COLOR = "#A6BCC5"
+SHAP_ZERO_LINE_COLOR = "#52636E"
+SHAP_GROUP_COLORS = ("#237873", "#B36738", "#67558C", "#456E9D", "#A13F5F")
+GROUP_COLUMN_CM = 8.8
 
 
 @dataclass(frozen=True, slots=True)
@@ -168,13 +163,15 @@ def resolve_shap_composite_geometry(
     # otherwise a valid adaptive layer can still export those words beyond the
     # page edge.  Mean-|SHAP| profiles also need physical headroom for the
     # independent top axis and its title.
-    colorbar_gap = 0.72 / page_width_cm * 100.0
+    colorbar_gap = 1.15 / page_width_cm * 100.0
     colorbar_width = 0.52 / page_width_cm * 100.0
-    colorbar_label_gutter = 1.18 / page_width_cm * 100.0
+    colorbar_label_gutter = 1.75 / page_width_cm * 100.0
     mean_top_gutter = (
         0.78 / page_height_cm * 100.0 if profile != "beeswarm_only" else 0.0
     )
     main_width = layer_width - colorbar_gap - colorbar_width - colorbar_label_gutter
+    if profile == "beeswarm_mean_abs_grouped":
+        main_width -= GROUP_COLUMN_CM / page_width_cm * 100.0
     main_top = layer_top + mean_top_gutter
     main_height = layer_height - mean_top_gutter
     if main_width <= 20.0:
@@ -212,30 +209,18 @@ def resolve_shap_composite_geometry(
     regions.append(colorbar)
 
     if profile == "beeswarm_mean_abs_grouped":
-        main_width_cm = beeswarm.width_percent / 100.0 * page_width_cm
-        main_height_cm = beeswarm.height_percent / 100.0 * page_height_cm
-        # Keep the optional native Pie large enough to edit while preserving
-        # the lower-left beeswarm rows.  The first composite prototype used a
-        # 6.4 cm inset, which visually occupied several feature rows on wide
-        # adaptive pages; 4.8 cm is the publication-size upper bound for v1.
-        inset_size_cm = min(4.8, main_width_cm * 0.28, main_height_cm * 0.34)
-        inset_width = inset_size_cm / page_width_cm * 100.0
-        inset_height = inset_size_cm / page_height_cm * 100.0
-        inset_left_margin = min(beeswarm.width_percent * 0.045, 0.45 / page_width_cm * 100.0)
-        inset_bottom_margin = min(
-            beeswarm.height_percent * 0.045,
-            0.45 / page_height_cm * 100.0,
-        )
+        # The contribution panel owns its own column. No data-dependent
+        # empty rectangle is assumed inside the beeswarm. Keep the pie round
+        # on a rectangular page and leave space below it for five legend rows.
+        diameter_cm = min(4.8, page_height_cm * 0.27)
+        center = 100.0 - GROUP_COLUMN_CM * 50.0 / page_width_cm
         regions.append(
             _region(
                 "shap_group_contribution",
-                beeswarm.left_percent + inset_left_margin,
-                beeswarm.top_percent
-                + beeswarm.height_percent
-                - inset_height
-                - inset_bottom_margin,
-                inset_width,
-                inset_height,
+                center - diameter_cm * 50.0 / page_width_cm,
+                49.0 - diameter_cm * 100.0 / page_height_cm,
+                diameter_cm * 100.0 / page_width_cm,
+                diameter_cm * 100.0 / page_height_cm,
             )
         )
 

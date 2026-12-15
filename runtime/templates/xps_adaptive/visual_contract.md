@@ -2,30 +2,17 @@
 
 ## Publication-Informed Audit Boundary
 
-This template targets clean, editable Origin output for routine XPS spectra. It
-is publication-informed in palette discipline and scientific clarity. Its verified defaults are a
-white chart background, Arial text, no rainbow palette, dark blue raw traces, neutral gray
-backgrounds, a restrained red envelope, and soft color-to-white gradient fills.
-It is not a final journal composite-page layout by itself. The shared Origin
-contract intentionally uses larger labels and heavier borders for the user's
-current automated plotting workflow. These values are the verified default profile, not a claim
-that every cosmetic field is permanently locked. A separately confirmed user request for exact
-series colors, physical line widths, fill transparency, a safe page/aspect ratio, or legend
-show/hide, borderless, or position may replace only a field supported and read back by the current
-XPS renderer. Unsupported fields retain this profile or are rejected explicitly. A reference image
-alone never authorizes an override, and the user may still resize panels or move editable legends
-during later manuscript assembly.
+The adaptive XPS template keeps the source spectrum, supplied envelope and
+component contributions visually distinct on a white page. The fixed C 1s
+template has its own historical styling. For adaptive spectra, preview and
+editable output share the same physical profile and role assignments.
 
-- Use the shared verified Origin page, layer, font, line width, and border defaults unless a
-  confirmed cosmetic field passes its XPS-specific capability and readback gate.
-- Because this template displays real Y-axis count labels, it uses a template-specific
-  layer override of left `23%` and width `76.01%` so tick labels and the Y title
-  are not clipped. Move the whole layer rather than shifting the Y title alone
-  or reducing the verified font size; this preserves title-to-tick spacing. The page
-  size, top, height, right edge, font family, line width, and border width still
-  follow the shared Origin contract: axis titles `26 pt`, visible tick labels
-  `24 pt`, legend `24 pt`, visible curves `5 pt`, and borders `3 pt`. The right
-  edge remains `99.01%`.
+- Use Arial with 20 pt axis titles, 17 pt tick labels and a regular 16 pt
+  legend at the source page size of 22.31 × 16.82 cm. Check type again at
+  the intended final print width.
+- Use the bottom and left axes with 1.2 pt strokes. The plotting layer starts
+  at 19.5% from the left and 4.5% from the top and spans 77% × 80% of the page.
+  The left margin makes room for real count labels and the Y title.
 - Display binding energy in the conventional XPS direction: high eV on the left, low eV on the right.
 - Compute X and Y axis limits from the actual input data. Keep the source min/max
   unchanged in the analysis record, but add symmetric X display padding equal to
@@ -38,15 +25,19 @@ during later manuscript assembly.
 - Keep Y minor ticks hidden unless a later measured dataset requires them.
 - Show X-axis numbers, major ticks, and minor ticks. Tick labels must sit on major ticks.
 - Legend entries must come from the source CSV column names, not hard-coded C 1s chemistry labels.
-- Raw/experimental series defaults to a restrained dark blue editable Origin
-  line, not open-circle scatter. It keeps the shared `5 pt` curve width unless an explicit width
-  override has passed the current XPS renderer/readback gate.
-- Raw/experimental curves receive a muted blue-violet single Origin gradient
-  fill. The fill baseline is the detected background column when present;
-  otherwise it is the automatically computed Y-axis floor. This makes one-line
-  and multi-line inputs visually consistent without altering the source CSV.
-- Background defaults to a neutral gray line when detected.
-- Envelope defaults to a red line when detected.
+- When the input provides an envelope and up to 300 observations, show every
+  measured count as an editable open graphite circle. Use 5 pt up to 120 rows
+  and 3.5 pt thereafter. Omit raw-area shading so the component fills remain
+  legible. The supplied envelope uses a 2.4 pt red line, individual components
+  1.65 pt outlines and a supplied background a 1.2 pt gray line.
+- Denser spectra with a supplied fit retain all measurements as a 1.5 pt
+  trace. Scans without an envelope use a 2.4 pt line. In these line modes,
+  a pale gradient extends to the supplied background or plotted Y floor.
+  The default fill transparency is 18%.
+- An explicit physical line width requests continuous lines for the raw
+  spectrum as well as the supplied curves, consistently in both renderers.
+  Read back each requested width and color. For a point series, read back
+  the circle shape, open interior, size and edge width.
 - Variable component/series columns are drawn as separate colored editable Origin curves, using
   the registered component palette unless a confirmed exact series-to-color mapping is verified.
   Component line colors and component fill colors are intentionally separate:
@@ -75,5 +66,5 @@ during later manuscript assembly.
   panel/template is added later.
 - Success requires an editable non-empty OPJU, PNG/PDF/TIF exports, Origin readback
   of page/layer/axes/text sizes/visible line widths, and human visual inspection for
-  clipping, wrong axes, wrong ticks, or anomalous lines. Legend overlap is not a
-  failure because the legend remains editable and may be moved later in the OPJU.
+  clipping, wrong axes, wrong ticks, obscured data or anomalous lines. If the
+  legend covers data, use the outside-right setting and verify its bounds.
