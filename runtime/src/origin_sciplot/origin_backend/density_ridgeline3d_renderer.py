@@ -70,8 +70,8 @@ AXIS_STATE_PROPERTIES = {
     "minor_ticks": "minorTicks",
 }
 CAMERA_EXPECTED_STATE = {
-    "azimuth": 310.0,
-    "inclination": 15.8,
+    "azimuth": 335.0,
+    "inclination": 21.0,
     "roll": 0.2,
 }
 CAMERA_ALLOWED_RANGES = {

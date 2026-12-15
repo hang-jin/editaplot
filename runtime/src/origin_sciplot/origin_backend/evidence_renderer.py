@@ -20,7 +20,7 @@ import pandas as pd
 
 from origin_sciplot.logging_utils import RunLogger
 from origin_sciplot.output_manager import RunOutput, write_json
-from origin_sciplot.scientific_visual import interpolate_hex_colors, palette_colors
+from origin_sciplot.scientific_visual import palette_colors
 from origin_sciplot.scientific_workflow import (
     ScientificPreparation,
     evidence_jitter_offsets,
@@ -233,7 +233,7 @@ def _validate_axes(
     expected_font_code = _origin_font_code(op, style.font_family)
     state["font_code_expected"] = expected_font_code
     for axis_name in ("x", "y"):
-        if int(state[f"{axis_name}.showAxes"]) != 3:
+        if int(state[f"{axis_name}.showAxes"]) != (1 if style.open_axes else 3):
             raise OriginDrawError(f"Origin {axis_name.upper()} frame is incomplete.")
         if int(state[f"{axis_name}.showLabels"]) != 1:
             raise OriginDrawError(f"Origin {axis_name.upper()} labels are hidden.")
@@ -631,7 +631,7 @@ def _build_distribution_graph(
     _remove_label(layer, "legend")
     group_label_binding = (
         _bind_violin_group_labels(op, graph, layer, preparation)
-        if spec.plot_kind == "violin"
+        if spec.plot_kind in {"violin", "raincloud"}
         else None
     )
     labels, title_state, text_state = _style_titles(op, graph, layer, preparation)
@@ -1331,13 +1331,13 @@ def _build_forest_graph(
     colors = palette_colors(style.palette_name)
     interval.color = colors[0]
     caps.color = colors[0]
-    estimate.color = colors[0]
+    estimate.color = colors[1]
     interval.set_cmd(f"-w {pt_to_origin_width_units(style.error_bar_width_pt)}")
     caps.set_cmd(f"-w {pt_to_origin_width_units(style.error_bar_width_pt)}")
     estimate.symbol_kind = 2
     estimate.symbol_interior = 0
     estimate.symbol_size = spec.display_plan.marker_size_pt
-    estimate.set_cmd(f"-c color({colors[0]})", "-k 2", "-kf 0", "-kh 45")
+    estimate.set_cmd(f"-c color({colors[1]})", "-k 2", "-kf 0", "-kh 45")
     layer.rescale()
     _clean_numeric_x_axis(op, graph)
     _style_evidence_axes(op, layer, preparation, x_numeric=True, y_numeric=False)
@@ -1396,6 +1396,11 @@ def _build_forest_graph(
             {"interval": interval, "caps": caps},
             style.error_bar_width_pt,
         )
+        marks = {
+            tag: verify_plot_color(op, plot, color, variable_name=f"__forest_{tag}")
+            for tag, plot, color in (("estimate", estimate, colors[1]), ("interval", interval, colors[0]),
+                                     ("caps", caps, colors[0]))
+        }
         symbol_state = verify_symbol_style(
             op,
             estimate,
@@ -1409,6 +1414,7 @@ def _build_forest_graph(
         "origin_plot_state": {
             "line_widths": line_state,
             "estimate_symbol": symbol_state,
+            "colors": marks,
             "reference": reference_state,
         },
         "origin_axis_state": axis_state,
@@ -2212,11 +2218,7 @@ def _build_shap_pie_page(
     sheet: Any,
     plan: ShapCompositePlan,
 ) -> Any:
-    colors = interpolate_hex_colors(
-        SHAP_GROUP_COLORS[0],
-        SHAP_GROUP_COLORS[-1],
-        len(plan.group_contributions),
-    )
+    colors = SHAP_GROUP_COLORS[:len(plan.group_contributions)]
     color_codes = [int(op.ocolor(color)) for color in colors]
     color_column_index = len(sheet.to_df().columns)
     sheet.from_list(
@@ -3308,11 +3310,7 @@ def _style_shap_group_layer(
         layer.set_int(f"{axis_name}.ticks", 0)
         layer.set_int(f"{axis_name}.minorTicks", 0)
 
-    colors = interpolate_hex_colors(
-        SHAP_GROUP_COLORS[0],
-        SHAP_GROUP_COLORS[-1],
-        len(plan.group_contributions),
-    )
+    colors = SHAP_GROUP_COLORS[:len(plan.group_contributions)]
     expected_codes = [float(op.ocolor(color)) for color in colors]
     plot_range = _shap_explicit_plot_range(graph, layer_index)
     if not layer.obj.LT_execute(
@@ -3342,7 +3340,7 @@ def _style_shap_group_layer(
         prefix="g",
     )
 
-    title_y = max(1.0, region.top_percent - 1.25)
+    title_y = max(1.0, region.top_percent - 3.4)
     _title, title_state = _add_shap_page_label(
         op,
         graph,
@@ -3360,13 +3358,13 @@ def _style_shap_group_layer(
     # exactly and users can move individual legend rows after delivery.
     legend_state: dict[str, float | int | str] = {}
     legend_objects: list[str] = []
-    legend_left = region.left_percent + region.width_percent + 2.0
-    row_count = len(plan.group_contributions)
+    legend_left = region.left_percent - region.width_percent * 0.20
+    page_width = float(op.lt_float("page.width"))
     for index, ((group, value), color) in enumerate(
         zip(plan.group_contributions, colors, strict=True),
         start=1,
     ):
-        center_y = region.top_percent + region.height_percent * index / (row_count + 1)
+        center_y = region.top_percent + region.height_percent + 5.0 * index
         key_name = f"SHAPGroupKey{index}"
         label_name = f"SHAPGroupLabel{index}"
         _key, key_state = _add_shap_page_label(
@@ -3375,7 +3373,7 @@ def _style_shap_group_layer(
             layer,
             name=key_name,
             text="■",
-            center_x_percent=legend_left + 0.65,
+            center_x_percent=legend_left,
             center_y_percent=center_y,
             size_pt=style.inset_tick_label_size_pt,
             font_family=style.font_family,
@@ -3388,12 +3386,21 @@ def _style_shap_group_layer(
             layer,
             name=label_name,
             text=f"{' '.join(str(group).split())}  {float(value):.1f}%",
-            center_x_percent=legend_left + 6.2,
+            center_x_percent=legend_left + region.width_percent * 0.7,
             center_y_percent=center_y,
             size_pt=style.inset_tick_label_size_pt,
             font_family=style.font_family,
             bold=False,
         )
+        # Left-align names instead of guessing their widths. Fail if the
+        # measured text does not fit in the dedicated column.
+        label_left = key_state[f"{key_name}.left"] + key_state[f"{key_name}.width"] + page_width * 0.005
+        _label.set_float("left", label_left)
+        op.lt_exec("doc -uw;")
+        measured_left = float(_label.get_float("left"))
+        if abs(measured_left - label_left) > 2 or measured_left + label_state[f"{label_name}.width"] > page_width:
+            raise OriginDrawError("SHAP group key is too wide for its reserved column.")
+        label_state[f"{label_name}.left"] = measured_left
         legend_state.update(key_state)
         legend_state.update(label_state)
         legend_objects.extend((key_name, label_name))
@@ -3580,6 +3587,18 @@ def _build_shap_summary_graph(
                 "final_unit": final_unit,
             }
         )
+    if spec.shap_dashboard is None:
+        # Replace the stock diverging ramp with the exact preview levels.
+        # Retain evidence for the initial native mapping and audit every new
+        # RGB stop before accepting the dataset-bound color scale.
+        from ..shap_dashboard import color_ramp
+        from .shap_dashboard_renderer import _apply_ramp
+
+        scatter_layer.activate()
+        levels = _apply_ramp(op, scatter_layer, color_ramp(SHAP_FEATURE_VALUE_COLORS))
+        if abs(levels["zmin"]) > 0.01 or abs(levels["zmax"] - 1.0) > 0.01:
+            raise OriginDrawError("SHAP embedded color levels changed the feature-value domain.")
+        colorbar_state["embedded_color_levels"] = levels
     colorbar_geometry, spectrum_text_state = _position_shap_spectrum(
         op,
         graph,

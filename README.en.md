@@ -22,6 +22,8 @@ EditaPlot is a **Codex Skill, not a standalone plotting application**. You can c
 
 ## See the results
 
+I redrew all 54 examples from the same teaching tables. Multi-spectrum legends now sit beside the curves, SHAP group contributions have their own column, and matrix scales use six numeric labels. I reopened every project in Origin and verified that the new PNG exports matched pixel for pixel.
+
 <!-- gallery:start -->
 
 Four views from **45 templates**. Open an image to zoom in or inspect its table below.

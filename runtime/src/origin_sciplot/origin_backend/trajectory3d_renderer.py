@@ -300,7 +300,17 @@ def _build_graph(
     plot_state: list[dict[str, Any]] = []
     for index, (plot, mapping) in enumerate(zip(plots, helper_plan.mappings, strict=True), start=1):
         color = colors[(index - 1) % len(colors)]
-        plot.set_cmd(f"-c color({color})", f"-w {width_units}")
+        # The shared glTraject primitive supports independent line, symbol and
+        # projection controls. Preserve all XYZ rows, removing the drop curtain.
+        plot.set_cmd(
+            "-so -l 1", "-so -k 0", "-so -z 0", "-so -lh 0", "-so -lv 0", "-so -lo 0",
+            f"-so -c color({color})", f"-so -w {width_units}",
+        )
+        projections = {}
+        for key, expected in (("l", 1), ("k", 0), ("z", 0), ("lh", 0), ("lv", 0), ("lo", 0)):
+            actual = _read_plot_option(op, plot, f"-so -{key}", f"__trajectory3d_{key}_{index}")
+            _close(actual, float(expected), f"plot {index} {key}", 0.01)
+            projections[key] = actual
         color_code = _read_plot_option(op, plot, "-c", f"__trajectory3d_color_{index}")
         line_width = _read_plot_option(op, plot, "-w", f"__trajectory3d_width_{index}")
         _close(color_code, float(op.ocolor(color)), f"plot {index} color", 0.5)
@@ -316,6 +326,7 @@ def _build_graph(
                 "expected_color_code": int(op.ocolor(color)),
                 "color_code": color_code,
                 "line_width_units": line_width,
+                "trajectory_properties": projections,
             }
         )
 
@@ -325,9 +336,20 @@ def _build_graph(
         legend.remove()
     if layer.label("Legend") is not None:
         raise OriginDrawError("Origin did not remove the redundant trajectory3d legend.")
+    # Separate the two origin labels at the near corner in perspective.
+    layout = {"camera.inclination": 20.0, "z.label.offsetH": 65.0, "x.label.offsetV": 50.0}
+    layer.set_int("maxpts", 0)
+    for prop, value in layout.items():
+        layer.set_float(prop, value)
     _require_lt(layer.lt_exec("doc -uw;"), "refresh trajectory3d graph")
+    if layer.get_int("maxpts") != 0:
+        raise OriginDrawError("Trajectory point reduction was not disabled.")
+    for prop, value in layout.items():
+        _close(layer.get_float(prop), value, prop, 0.05)
 
     three_d = {
+        "layout": {prop: float(layer.get_float(prop)) for prop in layout},
+        "maxpts": int(layer.get_int("maxpts")),
         "is3D": int(layer.get_int("is3D")),
         "is3DGL": int(layer.get_int("is3DGL")),
         "coortype": int(layer.get_int("coortype")),

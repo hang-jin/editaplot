@@ -25,7 +25,7 @@ class EventRasterLayout:
 
 
 def build_event_raster_layout(
-    plan: EventRasterPlan, x_title: str, y_title: str, *, palette_name: str = "publication_signal"
+    plan: EventRasterPlan, x_title: str, y_title: str, *, palette_name: str = "ink_trace"
 ) -> EventRasterLayout:
     """Keep event coordinates and source order; allocate page-attached label gutters."""
     count = len(plan.trial_order)
@@ -58,7 +58,7 @@ def build_event_raster_layout(
         profile_name="research-event-raster", page_width_cm=width, page_height_cm=height,
         layer_left_percent=left / width * 100, layer_top_percent=top / height * 100,
         layer_width_percent=plot_width / width * 100, layer_height_percent=plot_height / height * 100,
-        frame_line_width_pt=1.1, x_title_upshift_page_percent=0.0, palette_name=palette_name,
+        frame_line_width_pt=1.1, x_title_upshift_page_percent=0.0, palette_name=palette_name, open_axes=True,
     )
     minimum_separation = max(1, math.ceil((label_height + 0.3) / row_height))
     stride = max(math.ceil(count / 12), minimum_separation)
@@ -73,8 +73,8 @@ def build_event_raster_layout(
         x_range=plan.x_range,
         y_range=(plan.y_range[1], plan.y_range[0]),
         y_step=float(max(1, math.ceil(count / 8))),
-        marker_size_pt=min(6.0, row_height * 72 / 2.54 * 0.65),
-        marker_edge_percent=22.0,
+        marker_size_pt=min(8.0, row_height * 72 / 2.54 * 0.78),
+        marker_edge_percent=35.0,
         trial_labels=tuple(
             (plan.trial_order[ordinal - 1], ordinal, (left - 0.5) / width * 100,
              (top + (ordinal - 0.5) * row_height) / height * 100)

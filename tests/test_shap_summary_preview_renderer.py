@@ -374,9 +374,10 @@ def test_grouped_preview_inset_uses_frozen_group_contribution_values(
     assert inset.get_aspect() == pytest.approx(1.0)
     beeswarm = _axes_by_role(figure)["shap_beeswarm"].get_position()
     inset_box = inset.get_position()
-    assert inset_box.x0 >= beeswarm.x0
+    scale = _axes_by_role(figure)["shap_feature_value_colorbar"].get_position()
+    assert inset_box.x0 > scale.x1 > beeswarm.x1
     assert inset_box.y0 >= beeswarm.y0
-    assert inset_box.x1 <= beeswarm.x1
+    assert inset_box.x1 <= 1.0
     assert inset_box.y1 <= beeswarm.y1
 
 
@@ -533,9 +534,9 @@ def test_origin_geometry_plan_is_profile_specific_and_physically_bounded(
         inset = regions["shap_group_contribution"]
         assert float(inset["left_percent"]) >= float(beeswarm["left_percent"])
         assert float(inset["top_percent"]) >= float(beeswarm["top_percent"])
-        assert float(inset["left_percent"]) + float(inset["width_percent"]) <= (
-            float(beeswarm["left_percent"]) + float(beeswarm["width_percent"]) + 0.05
-        )
+        scale_right = float(colorbar["left_percent"]) + float(colorbar["width_percent"])
+        assert float(inset["left_percent"]) > scale_right > beeswarm_right
+        assert float(inset["left_percent"]) + float(inset["width_percent"]) <= 100
         assert float(inset["top_percent"]) + float(inset["height_percent"]) <= (
             float(beeswarm["top_percent"]) + float(beeswarm["height_percent"]) + 0.05
         )

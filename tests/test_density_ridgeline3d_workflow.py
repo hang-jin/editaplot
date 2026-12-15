@@ -122,7 +122,7 @@ def test_six_source_roles_freeze_ordered_profiles_and_focal_baseline(
     style = spec.display_plan.figure_style
     assert style is not None
     assert style.profile_name == "adaptive-density_ridgeline3d-density_ridgeline3d"
-    assert style.palette_name == "trajectory3d_family"
+    assert style.palette_name == "ink_depth"
     assert spec.display_plan.marker_size_pt == 9.0
 
 

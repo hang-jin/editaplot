@@ -21,7 +21,7 @@ ShapCompositeProfile = Literal[
 ]
 ShapSummarySource = Literal["not_used", "provided", "derived_from_supplied_shap"]
 
-SHAP_COMPOSITE_LAYOUT_VERSION = "shap-composite-layout-v1"
+SHAP_COMPOSITE_LAYOUT_VERSION = "shap-composite-layout-v2"
 
 SHAP_COMPOSITE_PROFILES = frozenset(
     {

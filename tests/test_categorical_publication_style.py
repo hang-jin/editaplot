@@ -34,12 +34,12 @@ def _white_contrast(color):
 
 
 @pytest.mark.parametrize("kind", ["bar_error", "radar"])
-def test_comparisons_use_eight_visible_colors_with_coral_third_series(kind):
+def test_comparisons_use_eight_visible_colors_with_coral_second_series(kind):
     style = resolve_adaptive_style(template_id="test", plot_kind=kind, row_count=5, series_count=8)
-    assert style.palette_name == "publication_comparison"
+    assert style.palette_name == "ink_comparison"
     colors = palette_colors(style.palette_name)
     assert len(colors) == len(set(colors)) == 8
-    assert colors[:3] == ("#59666F", "#247B8B", "#C66454")
+    assert colors[:3] == ("#395675", "#C35B39", "#128078")
     assert min(map(_white_contrast, colors)) >= 3.0
 
 
@@ -74,7 +74,7 @@ def test_horizontal_label_gutter_is_physical_and_does_not_squeeze_data(rows, lab
     assert data >= 16.0
     assert right >= 8.0
     assert style.tick_label_size_pt == 17
-    assert style.axis_title_size_pt == 20
+    assert style.axis_title_size_pt == 18
 
 
 def test_long_horizontal_labels_expand_the_page_not_the_font_or_data_field():
@@ -178,7 +178,7 @@ def test_radar_preview_preserves_five_metrics_and_values():
     assert len(axis.lines) == 3
     for line, column in zip(axis.lines, frame.columns[1:], strict=True):
         np.testing.assert_allclose(line.get_ydata()[:-1], frame[column])
-    assert axis.lines[2].get_color() == "#C66454"
+    assert axis.lines[2].get_color() == "#128078"
     legend_box = axis.get_legend().get_window_extent(canvas.get_renderer())
     assert legend_box.x0 > axis.get_window_extent(canvas.get_renderer()).x1
     assert legend_box.x1 < figure.bbox.x1
@@ -213,7 +213,7 @@ def test_radar_native_legend_returns_final_geometry_without_hiding_metrics(monke
     assert state["origin_axis_state"]["radial_label_offset_percent"] == 70.0
 
 
-def test_composition_palettes_and_profiles_are_unchanged():
+def test_part_colors_are_categorical_and_legacy_ramps_remain_available():
     expected = {
         "stacked_bar": ("stacked_blue", ("#DCE8F2", "#BCD2E5", "#91B6D4", "#6395BE", "#3B74A5", "#214F7D")),
         "percent_stacked_bar": (
@@ -223,9 +223,10 @@ def test_composition_palettes_and_profiles_are_unchanged():
     }
     for kind, (palette_name, colors) in expected.items():
         style = resolve_adaptive_style(template_id=kind, plot_kind=kind, row_count=5, series_count=3)
-        assert style.palette_name == palette_name
+        assert style.palette_name == ("ink_layers" if kind == "stacked_bar" else "ink_shares")
+        assert len(set(palette_colors(style.palette_name))) == 8
         assert palette_colors(palette_name) == colors
-        assert not style.profile_name.endswith("-external-legend")
+        assert style.profile_name.endswith("-external-legend") == (kind == "stacked_bar")
     assert palette_colors("comparison_family") == (
         "#484878",
         "#7884B4",

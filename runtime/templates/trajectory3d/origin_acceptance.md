@@ -1,5 +1,11 @@
 # Origin 10.15 route acceptance
 
+The December 2026 revision retains all source coordinates and uses continuous lines without
+per-point spheres or drop lines. The 20-degree inclination and label offsets were checked in
+an isolated session, with native property readback and identical RGB output after reopening.
+
+## Historical baseline
+
 The route was promoted from an isolated Origin 2024b probe only after the following evidence passed:
 
 - official `plotxyz` plot type 240 with `glTraject`;

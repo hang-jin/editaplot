@@ -19,6 +19,19 @@ rendering, exporting, and readback.
   Inspect the actual table and confirm its scientific meaning before planning or rendering.
   For a request to inspect only, stop after explaining the columns and uncertainties.
 
+## Design for the intended comparison
+
+- Start with the scientific question and the intended final width when supplied. Keep axis
+  titles and units readable at that width. Distinguish independent categories by hue, ordered
+  quantities by a continuous scale, and signed matrices by a neutral zero. Keep the same group
+  mapping across related panels when the user requests a supported shared palette.
+- Inspect the exported figure at normal size and reduced size. Check that legends clear the
+  data, category labels match source order, and markers, intervals and color keys survive
+  reduction. For a busy figure, offer a wider panel or a separate companion panel before
+  shrinking text. Preserve supplied observations, offsets, scientific units and uncertainty.
+- When a previous plan no longer matches its template, review the new defaults with the user
+  and rebuild the plan. Never patch the digest. Preserve existing editable projects.
+
 ## Request only scoped Windows permissions
 
 - Read the complete repository, selected table, and optional local reference image.

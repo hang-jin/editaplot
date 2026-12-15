@@ -234,4 +234,4 @@ def test_planned_manifest_cannot_render_with_stale_verified_membership(source, m
 def test_existing_shap_digest_does_not_include_empty_phasor_field():
     prepared = prepare_scientific(ROOT / "examples/gallery/medical_shap_summary.csv", "shap_summary")
     assert prepared.plot_spec.phasor_plan is None
-    assert prepared.plan_digest == "514b394faa9b89b807144df8eb3252457577ddf974c1dddeed8098e5346d2d1d"
+    assert prepared.plan_digest == "7817535337588ff239ba971c07988fe886a07b203d425b4299053cc1f963c153"

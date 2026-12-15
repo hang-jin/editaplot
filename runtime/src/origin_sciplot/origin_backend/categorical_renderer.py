@@ -24,7 +24,11 @@ from origin_sciplot.output_manager import RunOutput, write_json
 from origin_sciplot.scientific_visual import (
     AdaptiveOriginStyle,
     interpolate_hex_colors,
+    matrix_colors,
+    matrix_limits,
     palette_colors,
+    sankey_node_colors as _sankey_node_color_plan,
+    series_palette_colors,
     signed_effect_colors,
 )
 from origin_sciplot.scientific_workflow import ScientificPreparation, prepare_scientific
@@ -76,16 +80,6 @@ _PLOTXY_CONTRACT = {
 }
 
 
-_SANKEY_STAGE_RAMPS: tuple[tuple[str, str], ...] = (
-    ("#355F8A", "#7093B5"),
-    ("#4D8F89", "#94C5BF"),
-    ("#756A9B", "#B5AACC"),
-    ("#B56F78", "#DFB6BA"),
-    ("#8A6B35", "#D5B978"),
-    ("#536C78", "#9CB0B8"),
-)
-
-
 def _resolve_preparation(
     manifest: TemplateManifest,
     frame: pd.DataFrame,
@@ -114,51 +108,6 @@ def _column_letter(index: int) -> str:
         value, remainder = divmod(value - 1, 26)
         result = chr(65 + remainder) + result
     return result
-
-
-def _sankey_node_color_plan(
-    sources: list[str],
-    targets: list[str],
-) -> tuple[tuple[str, ...], tuple[str, ...], dict[str, int]]:
-    """Return first-appearance node order and restrained colors by flow depth."""
-    if len(sources) != len(targets):
-        raise ValueError("Sankey source and target arrays must have equal length")
-    node_order = tuple(
-        dict.fromkeys(
-            node for source, target in zip(sources, targets, strict=True) for node in (source, target)
-        )
-    )
-    incoming = {node: 0 for node in node_order}
-    adjacency: dict[str, list[str]] = {node: [] for node in node_order}
-    for source, target in zip(sources, targets, strict=True):
-        incoming[target] += 1
-        adjacency[source].append(target)
-    depth = {node: 0 for node in node_order}
-    queue = [node for node in node_order if incoming[node] == 0]
-    visited: set[str] = set()
-    while queue:
-        source = queue.pop(0)
-        visited.add(source)
-        for target in adjacency[source]:
-            depth[target] = max(depth[target], depth[source] + 1)
-            incoming[target] -= 1
-            if incoming[target] == 0:
-                queue.append(target)
-    # Origin can still display cyclic input. Keep unresolved nodes in one
-    # neutral family instead of inventing a direction or mutating the data.
-    unresolved_depth = max((depth[node] for node in visited), default=0) + 1
-    for node in node_order:
-        if node not in visited:
-            depth[node] = unresolved_depth
-    nodes_by_depth: dict[int, list[str]] = {}
-    for node in node_order:
-        nodes_by_depth.setdefault(depth[node], []).append(node)
-    color_by_node: dict[str, str] = {}
-    for stage, nodes in nodes_by_depth.items():
-        start, end = _SANKEY_STAGE_RAMPS[stage % len(_SANKEY_STAGE_RAMPS)]
-        colors = interpolate_hex_colors(start, end, len(nodes))
-        color_by_node.update(zip(nodes, colors, strict=True))
-    return node_order, tuple(color_by_node[node] for node in node_order), depth
 
 
 def _selected_plot_frame(
@@ -752,7 +701,7 @@ def _build_bar_graph(
     else:
         _position_x_title(op, title_labels["x_title"], style)
     op.lt_exec("doc -uw;")
-    if spec.plot_kind == "horizontal_bar":
+    if style.profile_name.endswith("-external-legend"):
         external_legend_state = _position_publication_legend(op, layer, legend, style)
 
     axis_state = _read_axis_state(op, layer, preparation)
@@ -808,15 +757,24 @@ def _build_bar_graph(
     }
 
 
+def _pie_legend_text(categories: tuple[str, ...]) -> str:
+    """Reference one native swatch per source row, with literal category names."""
+    escapes = str.maketrans({"\\": "＼", "%": "％", "$": "＄"})
+    return "\n".join(
+        rf"\L(1,{index}) {' '.join(label.split()).translate(escapes)}"
+        for index, label in enumerate(categories, 1)
+    )
+
+
 def _build_pie_graph(
     op: Any,
     plot_sheet: Any,
     preparation: ScientificPreparation,
 ) -> tuple[Any, dict[str, Any]]:
     style = _figure_style(preparation)
-    palette = palette_colors(style.palette_name)
-    row_count = len(plot_sheet.to_df())
-    colors = interpolate_hex_colors(palette[0], palette[-1], row_count)
+    categories = tuple(map(str, plot_sheet.to_df().iloc[:, 0]))
+    row_count = len(categories)
+    colors = series_palette_colors(style.palette_name, row_count)
     color_codes = [float(op.ocolor(color)) for color in colors]
     color_column_index = len(plot_sheet.to_df().columns)
     plot_sheet.from_list(
@@ -856,35 +814,46 @@ def _build_pie_graph(
     special_state = _special_plot_readback(op, layer, plot, style)
     legend = _style_special_legend(op, layer, style)
     text_state: dict[str, Any] = {}
-    if legend is not None:
-        page_width = float(op.lt_float("page.width"))
-        page_height = float(op.lt_float("page.height"))
-        legend.set_float("left", page_width - legend.get_float("width") - page_width * 0.03)
-        legend.set_float("top", page_height * 0.06)
-        op.lt_exec("doc -uw;")
-        legend_right = legend.get_float("left") + legend.get_float("width")
-        legend_bottom = legend.get_float("top") + legend.get_float("height")
-        if (
-            legend.get_float("left") < 0
-            or legend.get_float("top") < 0
-            or legend_right > page_width
-            or legend_bottom > page_height
-        ):
-            raise OriginDrawError("Origin pie legend is clipped by the physical page.")
-        try:
-            text_state = verify_text_sizes({"legend": legend}, {"legend": style.legend_size_pt})
-            text_state.update(verify_text_fonts(op, {"legend": legend}, style.font_family))
-        except RuntimeError as exc:
-            raise OriginDrawError(str(exc)) from exc
-        text_state.update(
-            {
-                "legend.left": legend.get_float("left"),
-                "legend.top": legend.get_float("top"),
-                "legend.width": legend.get_float("width"),
-                "legend.height": legend.get_float("height"),
-                "legend.showframe": int(legend.get_int("showframe")),
-            }
-        )
+    if legend is None:
+        raise OriginDrawError("The native pie key is missing.")
+    # A pie has one plot and multiple data points. A default plot-based
+    # legend collapses to just its first item when the project reopens.
+    legend.set_int("link", 1)
+    legend.text = _pie_legend_text(categories)
+    legend.set_int("attach", 1)
+    op.lt_exec("doc -uw;")
+    if int(legend.get_int("attach")) != 1 or len(legend.text.splitlines()) != row_count:
+        raise OriginDrawError("Origin did not retain one page-attached key per slice.")
+    page_width = float(op.lt_float("page.width"))
+    page_height = float(op.lt_float("page.height"))
+    legend.set_float("left", page_width - legend.get_float("width") - page_width * 0.03)
+    legend.set_float("top", (page_height - legend.get_float("height")) * 0.50)
+    op.lt_exec("doc -uw;")
+    legend_right = legend.get_float("left") + legend.get_float("width")
+    legend_bottom = legend.get_float("top") + legend.get_float("height")
+    if (
+        legend.get_float("left") < 0
+        or legend.get_float("top") < 0
+        or legend_right > page_width
+        or legend_bottom > page_height
+    ):
+        raise OriginDrawError("Origin pie legend is clipped by the physical page.")
+    try:
+        text_state = verify_text_sizes({"legend": legend}, {"legend": style.legend_size_pt})
+        text_state.update(verify_text_fonts(op, {"legend": legend}, style.font_family))
+    except RuntimeError as exc:
+        raise OriginDrawError(str(exc)) from exc
+    text_state.update(
+        {
+            "legend.lines": legend.text.splitlines(),
+            "legend.attach": int(legend.get_int("attach")),
+            "legend.left": legend.get_float("left"),
+            "legend.top": legend.get_float("top"),
+            "legend.width": legend.get_float("width"),
+            "legend.height": legend.get_float("height"),
+            "legend.showframe": int(legend.get_int("showframe")),
+        }
+    )
     return graph, {
         **page_state,
         "origin_axis_state": {"plot_kind": "pie", "plot_count": len(layer.plot_list())},
@@ -1236,9 +1205,22 @@ def _build_heatmap_graph(
     if plot is None:
         raise OriginDrawError("Origin could not add the editable matrix Heatmap plot.")
     layer.rescale("z")
-    plot.colormap = style.heatmap_palette
-    if not layer.obj.LT_execute("layer.cmap.flippal=1;layer.cmap.updateScale();"):
-        raise OriginDrawError("Origin could not apply the Heatmap palette direction.")
+    from .shap_dashboard_renderer import _apply_ramp
+
+    colors = matrix_colors(style.heatmap_palette)
+    lo, hi = matrix_limits(style.heatmap_palette, float(np.nanmin(values)), float(np.nanmax(values)))
+    graph.activate()
+    layer.activate()
+    if not layer.obj.LT_execute(
+        f"layer.cmap.zmin={lo:.17g};layer.cmap.zmax={hi:.17g};layer.cmap.type=1;"
+        "layer.cmap.numMajorLevels=101;layer.cmap.numMinorLevels=0;"
+        "layer.cmap.linkpal=0;layer.cmap.stretchpal=1;layer.cmap.flippal=0;"
+        "layer.cmap.SetLevels(1);layer.cmap.updateScale();doc -uw;"
+    ):
+        raise OriginDrawError("Origin could not apply the planned matrix scale.")
+    ramp = _apply_ramp(op, layer, colors)
+    if ramp["zmin"] != lo or ramp["zmax"] != hi or int(layer.get_float("cmap.numColors")) != len(colors):
+        raise OriginDrawError("Origin changed the matrix color range or number of levels.")
     _set_page_size(graph, style)
     layer.set_int("unit", 1)
     layer.set_float("left", style.layer_left_percent)
@@ -1369,23 +1351,25 @@ def _build_heatmap_graph(
         style.layer_left_percent,
         style.layer_width_percent,
     )
-    if not layer.obj.LT_execute(
-        "spectrum1.title=0;"
-        "spectrum1.show=1;spectrum1.attach=0;"
-        "spectrum1.labels.autodisp=0;"
-        f"spectrum1.labels.fsize={color_scale_size:g};"
-        "spectrum1.labels.bold=0;"
-        f"spectrum1.labels.font=font({style.font_family});"
-        f"spectrum1.left=page.width*{colorbar_geometry.left_fraction:g};"
-        "spectrum1.top=page.height*0.08;"
-        f"spectrum1.width=page.width*{colorbar_geometry.object_width_fraction:g};"
-        "spectrum1.height=page.height*0.75;"
-        "spectrum1.barthick=100;"
-    ):
-        raise OriginDrawError("Origin could not style the Heatmap color scale.")
+    # A tick for each of 101 colors becomes illegible at print size. Share
+    # the six editable, measured labels used by the physical-grid renderer.
+    from types import SimpleNamespace
+
+    from .research_grid_renderer import position_grid_colorbar
+
+    scale_contract = position_grid_colorbar(
+        op, graph, layer, font_family=style.font_family, label_size_pt=color_scale_size,
+        region=SimpleNamespace(
+            left_percent=colorbar_geometry.left_fraction * 100.0,
+            top_percent=style.layer_top_percent,
+            width_percent=colorbar_geometry.object_width_fraction * 100.0,
+            height_percent=style.layer_height_percent,
+        ),
+    )
     page_width_units = float(op.lt_float("page.width"))
     layer_right_units = page_width_units * colorbar_geometry.layer_right_fraction
     color_scale_state = {
+        "scale_contract": scale_contract,
         "title_visible": float(op.lt_float("spectrum1.title")),
         "show": float(op.lt_float("spectrum1.show")),
         "label_size_pt": float(op.lt_float("spectrum1.labels.fsize")),
@@ -1409,7 +1393,7 @@ def _build_heatmap_graph(
         or abs(color_scale_state["label_size_pt"] - color_scale_size) > 0.05
         or int(round(color_scale_state["label_font_code"]))
         != int(round(color_scale_state["font_code_expected"]))
-        or int(round(color_scale_state["palette_flipped"])) != 1
+        or int(round(color_scale_state["palette_flipped"])) != 0
         or color_scale_state["gap_to_layer"] < page_width_units * 0.015
         or color_scale_state["right"] > page_width_units * 1.005
     ):
@@ -1452,6 +1436,7 @@ def _build_heatmap_graph(
             "template": template,
             "matrix_plot_range": plot.lt_range(),
             "palette": style.heatmap_palette,
+            "color_map": ramp,
             "editable_plot_count": len(layer.plot_list()),
             "helper_sheets": ["HEATMAP Matrix", "HEATMAP Labels"],
         },
@@ -1511,6 +1496,32 @@ def run_categorical_template(
         if not op.save(str(output.result_opju)):
             raise OriginDrawError("Origin did not save result.opju")
         require_nonempty(output.result_opju)
+        if resolved.template_id == "pie":
+            # Pie2D restores its native legend during deserialization. Export
+            # the reopened page so text metrics and category bindings match
+            # the editable delivery, not a transient pre-save display.
+            if not op.open(str(output.result_opju)):
+                raise OriginDrawError("Origin could not reopen the saved pie chart.")
+            pages = op.graph_list("p")
+            if len(pages) != 1 or len(pages[0][0].plot_list()) != 1:
+                raise OriginDrawError("The reopened pie must have one editable plot.")
+            graph = pages[0]
+            graph.activate()
+            op.lt_exec("doc -uw;")
+            key = graph[0].label("legend") or graph[0].label("Legend")
+            state = verify_report["origin_text_state"]
+            if (
+                key is None
+                or key.text.splitlines() != state["legend.lines"]
+                or key.get_int("attach") != 1
+                or key.get_int("showframe") != 0
+            ):
+                raise OriginDrawError("The saved pie did not retain all category labels.")
+            state["reopened_legend"] = {
+                **verify_text_fonts(op, {"legend": key}, _figure_style(resolved).font_family),
+                **verify_text_sizes({"legend": key}, {"legend": _figure_style(resolved).legend_size_pt}),
+                "lines": key.text.splitlines(),
+            }
         exports = export_graph(
             op,
             graph,

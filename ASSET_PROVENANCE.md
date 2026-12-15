@@ -4,7 +4,14 @@ This open-source release contains project-created teaching/verification fixtures
 assets, and one author-provided support-payment QR image that the author explicitly approved for
 public display.
 
-The public-release review, updated on 2026-10-25, covers every listed CSV and PNG, including synthetic/generated
+On 2026-12-15 the author reviewed and approved all 54 replacement gallery PNGs
+for public distribution. The teaching tables and remaining assets retain their prior
+review. The sorted pairs of case IDs and PNG SHA-256 hashes have batch digest
+`6b95943d46573bf8853cfe16b4d37e154b0bdabf60e9ecd91ba22e41a2894e20`.
+Every saved project was opened in an independent Origin session and its PNG was
+exported again at the original dimensions with identical RGB pixels.
+
+The combined review covers every listed CSV and PNG, including synthetic/generated
 status, patient/clinical identifiers, labels, embedded PNG text/EXIF, payment-identifier intent, and
 redistribution boundaries.
 The manifest binds the inventory builder and both fixture generators by SHA-256; changing a

@@ -99,7 +99,7 @@ def numeric_layer():
                     "thickness", "tickthickness", "atZero"):
             values[f"{axis}.{key}"] = 0
         values.update({
-            f"{axis}.showAxes": 3, f"{axis}.showLabels": 1, f"{axis}.label.font": 73,
+            f"{axis}.showAxes": 1, f"{axis}.showLabels": 1, f"{axis}.label.font": 73,
             f"{axis}.label.pt": style.tick_label_size_pt,
             f"{axis}.thickness": style.frame_line_width_pt,
         })

@@ -24,6 +24,7 @@ from origin_sciplot.origin_backend.verify_utils import (
     verify_page_and_layer,
     verify_plot_color,
     verify_plot_line_widths,
+    verify_symbol_style,
     verify_text_fonts,
     verify_text_sizes,
 )
@@ -38,37 +39,8 @@ from origin_sciplot.xps_workflow import (
     xps_y_axis_title,
 )
 
-RAW_COLOR = "#0F4D92"
-RAW_FILL_COLOR = "#7884B4"
-BACKGROUND_COLOR = "#606060"
-ENVELOPE_COLOR = "#B64342"
-RESIDUAL_COLOR = "#5B6770"
 COMPONENT_FILL_BASE_SUFFIX = "_FillBase"
 COMPONENT_FILL_TOP_SUFFIX = "_FillTop"
-ADAPTIVE_LAYER_LEFT_PERCENT = 23.0
-ADAPTIVE_LAYER_WIDTH_PERCENT = 76.01
-ADAPTIVE_RAW_LINE_WIDTH_PT = 5.0
-ADAPTIVE_ENVELOPE_LINE_WIDTH_PT = 5.0
-COMPONENT_COLORS = (
-    "#3E9E96",
-    "#7C6CCF",
-    "#C7766A",
-    "#C49A2C",
-    "#5B8FD6",
-    "#8A5CA8",
-    "#6F8E5E",
-    "#767676",
-)
-COMPONENT_FILL_COLORS = (
-    "#7BCDC4",
-    "#A59ADE",
-    "#D69A8D",
-    "#D5B24A",
-    "#8DB7E8",
-    "#CAA3D5",
-    "#BBD6B2",
-    "#B0B0B0",
-)
 X_LABEL_ALIGN_ON_TICK = 1
 
 _ORIGIN_AXIS_FORMAT_SOURCE = r'''#include <Origin.h>
@@ -485,7 +457,7 @@ def _apply_clean_x_axis_format(op: Any, graph: Any) -> None:
 
 def _apply_x_axis_contract(layer: Any, axis_plan: XpsAxisPlan, style: Any) -> None:
     label_divide_by = float(getattr(axis_plan, "x_label_divide_by", -1.0))
-    layer.set_int("x.showAxes", 3)
+    layer.set_int("x.showAxes", 1 if style.open_axes else 3)
     layer.set_float("x.from", axis_plan.x_from_plot)
     layer.set_float("x.to", axis_plan.x_to_plot)
     layer.set_float("x.inc", axis_plan.x_step_ev)
@@ -506,8 +478,8 @@ def _apply_x_axis_contract(layer: Any, axis_plan: XpsAxisPlan, style: Any) -> No
     layer.set_int("x.showlabel", 1)
 
 
-def _apply_y_axis_contract(layer: Any, axis_plan: XpsAxisPlan) -> None:
-    layer.set_int("y.showAxes", 3)
+def _apply_y_axis_contract(layer: Any, axis_plan: XpsAxisPlan, style: Any) -> None:
+    layer.set_int("y.showAxes", 1 if style.open_axes else 3)
     layer.set_float("y.from", axis_plan.y_from)
     layer.set_float("y.to", axis_plan.y_to)
     layer.set_float("y.inc", axis_plan.y_step)
@@ -527,6 +499,8 @@ def _apply_y_axis_contract(layer: Any, axis_plan: XpsAxisPlan) -> None:
 
 def _read_axis_state(layer: Any) -> dict[str, float | int]:
     int_props = (
+        "x.showAxes",
+        "y.showAxes",
         "x.ticks",
         "x.minorTicks",
         "x.label.type",
@@ -590,7 +564,10 @@ def _verify_axis_contract(
     style: Any = FIXED_ORIGIN_STYLE,
 ) -> dict[str, float | int]:
     state = _read_axis_state(layer)
+    sides = 1 if getattr(style, "open_axes", False) else 3
     expected_ints = {
+        "x.showAxes": sides,
+        "y.showAxes": sides,
         "x.ticks": 5,
         "x.minorTicks": style.x_minor_ticks_between_majors,
         "x.label.type": 1,
@@ -681,18 +658,25 @@ def _style_legend(
     if legend is None:
         raise OriginDrawError("Origin did not create the requested XPS legend.")
     lines = []
-    for _role, color, label in entries:
+    for role, color, label in entries:
         text = _legend_label(label)
+        if role == "raw" and visual.raw_symbol_pt:
+            edge = visual.raw_symbol_pt * visual.raw_edge_percent / 200.0
+            lines.append(
+                rf"\L(O Shape:Circle,Interior:Open,Style:sss,EdgeColor:{color},"
+                rf"Size:{visual.raw_symbol_pt:g},EdgeWidth:{edge:g},Gap:5) {text}"
+            )
+            continue
         lines.append(
-            rf"\L(O Style:L,LineColor:{color},LineWidth:{style.plot_line_width_pt:g},"
+            rf"\L(O Style:L,LineColor:{color},LineWidth:{visual.width_for(role):g},"
             rf"Length:22,Gap:8) {text}"
         )
     legend.set_int("link", 1)
     legend.text = "\n".join(lines)
-    _style_label(legend, style.legend_size_pt, bold=True)
+    _style_label(legend, style.legend_size_pt, bold=False)
     legend.set_int("showframe", int(visual.legend_frame))
     layer.obj.LT_execute(
-        f"legend.font=font({style.font_family});legend.color=color(black);legend.bold=1;"
+        f"legend.font=font({style.font_family});legend.color=color(black);legend.bold=0;"
     )
     if visual.legend_position == "outside_right":
         op.lt_exec("doc -uw;")
@@ -850,12 +834,13 @@ def _build_origin_graph(
         )
     }
     main_series = _main_plot_series(profile)
-    visible_line_plots: dict[str, Any] = {}
+    visible_line_plots: dict[str, tuple[Any, float]] = {}
+    raw_plot = None
     visible_line_color_plots: dict[str, tuple[Any, str]] = {}
     fill_plots: dict[str, tuple[Any, str]] = {}
 
     for series in main_series:
-        if series.role != "raw":
+        if series.role != "raw" or visual.raw_symbol_pt:
             continue
         origin_column = column_mapping[series.column]
         fill_color = dict(visual.series_color_overrides).get(
@@ -900,9 +885,9 @@ def _build_origin_graph(
             worksheet,
             origin_column,
             component_color_by_column[series.column],
-            style.plot_line_width_pt,
+            visual.width_for("component"),
         )
-        visible_line_plots[series.label] = plot
+        visible_line_plots[series.label] = (plot, visual.width_for("component"))
         visible_line_color_plots[series.label] = (
             plot,
             component_color_by_column[series.column],
@@ -913,16 +898,17 @@ def _build_origin_graph(
             continue
         color = _series_color(preparation, series, 0)
         origin_column = column_mapping[series.column]
-        if series.role == "raw":
-            width = style.plot_line_width_pt
-        elif series.role == "envelope":
-            width = style.plot_line_width_pt
+        width = visual.width_for(series.role)
+        if series.role == "raw" and visual.raw_symbol_pt:
+            plot = _add_plot(layer, worksheet, origin_column, color, width, plot_type="s")
+            plot.symbol_kind = 2
+            plot.symbol_interior = 2
+            plot.symbol_size = visual.raw_symbol_pt
+            plot.set_cmd(f"-kh {visual.raw_edge_percent:g}")
+            raw_plot = plot
         else:
-            width = style.plot_line_width_pt
-        plot = _add_plot(
-            layer, worksheet, origin_column, color, width
-        )
-        visible_line_plots[series.label] = plot
+            plot = _add_plot(layer, worksheet, origin_column, color, width)
+            visible_line_plots[series.label] = (plot, width)
         visible_line_color_plots[series.label] = (plot, color)
 
     legend_entries: list[tuple[str, str, str]] = []
@@ -952,7 +938,7 @@ def _build_origin_graph(
     layer.set_float("y.label.pt", style.tick_label_size_pt)
     layer.obj.LT_execute(f"layer.y.label.pt={style.tick_label_size_pt};")
     _apply_x_axis_contract(layer, axis_plan, style)
-    _apply_y_axis_contract(layer, axis_plan)
+    _apply_y_axis_contract(layer, axis_plan, style)
 
     x_title = layer.label("xb")
     y_title = layer.label("yl")
@@ -973,7 +959,7 @@ def _build_origin_graph(
     graph.set_int("background", op.ocolor("#FFFFFF"))
     _apply_clean_x_axis_format(op, graph)
     _apply_x_axis_contract(layer, axis_plan, style)
-    _apply_y_axis_contract(layer, axis_plan)
+    _apply_y_axis_contract(layer, axis_plan, style)
     x_title.set_int("show", 1)
     y_title.set_int("show", 1)
     op.lt_exec("doc -uw;")
@@ -1004,9 +990,20 @@ def _build_origin_graph(
                 style.font_family,
             )
         )
-        line_width_state = verify_plot_line_widths(
-            op, visible_line_plots, style.plot_line_width_pt
-        )
+        line_width_state = {}
+        for label, (plot, width) in visible_line_plots.items():
+            line_width_state.update(verify_plot_line_widths(op, {label: plot}, width))
+        symbol_state = None
+        if visual.raw_symbol_pt:
+            if raw_plot is None:
+                raise OriginDrawError("Missing adaptive XPS observations.")
+            symbol_state = verify_symbol_style(
+                op, raw_plot,
+                expected_size_pt=visual.raw_symbol_pt,
+                expected_edge_percent=visual.raw_edge_percent,
+                expected_symbol_kind=2,
+                expected_symbol_interior=2,
+            )
         line_color_state = _verify_series_color_state(
             op, visible_line_color_plots, prefix="line"
         )
@@ -1044,6 +1041,7 @@ def _build_origin_graph(
             },
             "origin_plot_state": {
                 "visible_line_plots": line_width_state,
+                "raw_symbols": symbol_state,
                 "visible_series_colors": line_color_state,
                 "fill_plots": fill_state,
                 "fill_transparency_percent_expected": style.fill_transparency_percent,

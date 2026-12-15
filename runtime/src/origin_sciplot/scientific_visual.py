@@ -17,6 +17,36 @@ from .circular_network_layout import NETWORK_NODE_GROUP_COLORS
 from .palette_catalog import list_palettes
 
 PALETTES: dict[str, tuple[str, ...]] = {
+    # Separate visual encodings for independent groups, repeated measurements
+    # and ordered conditions. IDs are frozen into the plan before rendering.
+    "ink_comparison": (
+        "#395675", "#C35B39", "#128078", "#87629B", "#9B702B", "#9E4468", "#4D7A9B", "#616F43",
+    ),
+    "ink_channels": (
+        "#224969", "#06716E", "#525383", "#A94C36", "#225E84", "#27816F", "#785181", "#AD673A",
+    ),
+    "ink_trace": (
+        "#145B78", "#CE593B", "#007D72", "#795593", "#946025", "#B34069", "#4C6F36", "#3C4055",
+    ),
+    "ink_clinical": (
+        "#006F75", "#B64B60", "#41577C", "#95602D", "#776093", "#3E7651", "#454953", "#9A4251",
+    ),
+    "ink_observations": (
+        "#3C5676", "#00877F", "#D06445", "#8967A3", "#AC7B25", "#B24772", "#587D44", "#597F9B",
+    ),
+    "ink_parts": (
+        "#486989", "#83BEB6", "#EDB66F", "#C86C62", "#9680B2", "#6D987E", "#D5A1B7", "#8494A0",
+    ),
+    "ink_layers": (
+        "#A7CFD8", "#49799B", "#F1C794", "#C97664", "#AC9AC2", "#638C7B", "#EDF0C2", "#92718D",
+    ),
+    "ink_shares": (
+        "#B3D9D6", "#72ABB5", "#F4CB9D", "#DF9681", "#C3B5D8", "#9BC4A4", "#EBD99E", "#D4A8BD",
+    ),
+    "ink_paired": ("#366C86", "#487F94", "#4E7581", "#246D77", "#538B89", "#30647F"),
+    "ink_teal": ("#127C80", "#BA5538", "#375678", "#8967A3", "#AC7B25", "#B24772"),
+    "ink_depth": ("#265270", "#18847C", "#CB7542", "#905576", "#577E46", "#6860A0"),
+    "ink_ranks": ("#214D70", "#356D88", "#508897", "#76A6AB", "#9BC3BF", "#C2DBD3"),
     # Independent comparisons: neutral baseline, restrained teal, coral signal.
     # All eight remain visible on white; composition ramps stay separate.
     "publication_comparison": (
@@ -150,9 +180,9 @@ PALETTES: dict[str, tuple[str, ...]] = {
         "#C59A62",
     ),
     "spectroscopy_jewel": (
-        "#245B9A",
-        "#B24B5A",
-        "#1E7A67",
+        "#155977",
+        "#C75A36",
+        "#008274",
         "#6E5AA8",
         "#3E7C91",
         "#A06D3F",
@@ -161,34 +191,34 @@ PALETTES: dict[str, tuple[str, ...]] = {
     # The sequence is intentionally continuous and supports up to ten curves
     # without cycling back to an unrelated colour.
     "spectroscopy_temperature": (
-        "#155E75",
-        "#1F7899",
-        "#3A91B4",
-        "#68A9C1",
-        "#9ABFD0",
-        "#C5C8DD",
-        "#D8B4CF",
-        "#D98FAE",
-        "#CE6F87",
-        "#B84D62",
+        "#174B71",
+        "#1F6987",
+        "#16848E",
+        "#3D9586",
+        "#719C77",
+        "#A29B55",
+        "#C08538",
+        "#D4693A",
+        "#C14B46",
+        "#9B344E",
     ),
     # Restrained material comparison colours for unrelated samples.  This is
     # distinct from an ordered temperature ramp and remains readable in print.
     "materials_comparison": (
-        "#263746",
-        "#3B6F8F",
-        "#B85864",
-        "#3E8878",
+        "#344B65",
+        "#00877B",
+        "#CB5839",
+        "#8563A3",
         "#7A6699",
         "#A77A43",
         "#6F8796",
         "#C28791",
     ),
     "thermal_analysis": (
-        "#263746",
-        "#3B6F8F",
-        "#B85864",
-        "#B9C7B2",
+        "#33465D",
+        "#1D847F",
+        "#C24D51",
+        "#9063A1",
         "#D5A36A",
         "#5F8E84",
     ),
@@ -232,6 +262,7 @@ class AdaptiveOriginStyle:
     inset_axis_title_size_pt: float = 15.0
     inset_tick_label_size_pt: float = 13.0
     inset_frame_line_width_pt: float = 1.3
+    open_axes: bool = False
 
     def to_dict(self) -> dict[str, float | int | str]:
         return asdict(self)
@@ -270,12 +301,99 @@ def interpolate_hex_colors(start: str, end: str, count: int) -> tuple[str, ...]:
     return tuple(colors)
 
 
+_SANKEY_STAGE_RAMPS: tuple[tuple[str, str], ...] = (
+    ("#285375", "#79ACBD"),
+    ("#127E78", "#8BCFC0"),
+    ("#766398", "#C3B4D7"),
+    ("#BD5D47", "#F0BB8A"),
+    ("#8A6B35", "#D5B978"),
+    ("#536C78", "#9CB0B8"),
+)
+
+
+def sankey_node_colors(
+    sources: list[str],
+    targets: list[str],
+) -> tuple[tuple[str, ...], tuple[str, ...], dict[str, int]]:
+    """Return first-appearance node order and restrained colors by flow depth."""
+    if len(sources) != len(targets):
+        raise ValueError("Sankey source and target arrays must have equal length")
+    node_order = tuple(
+        dict.fromkeys(
+            node for source, target in zip(sources, targets, strict=True) for node in (source, target)
+        )
+    )
+    incoming = {node: 0 for node in node_order}
+    adjacency: dict[str, list[str]] = {node: [] for node in node_order}
+    for source, target in zip(sources, targets, strict=True):
+        incoming[target] += 1
+        adjacency[source].append(target)
+    depth = {node: 0 for node in node_order}
+    queue = [node for node in node_order if incoming[node] == 0]
+    visited: set[str] = set()
+    while queue:
+        source = queue.pop(0)
+        visited.add(source)
+        for target in adjacency[source]:
+            depth[target] = max(depth[target], depth[source] + 1)
+            incoming[target] -= 1
+            if incoming[target] == 0:
+                queue.append(target)
+    # Origin can still display cyclic input. Keep unresolved nodes in one
+    # neutral family instead of inventing a direction or mutating the data.
+    unresolved_depth = max((depth[node] for node in visited), default=0) + 1
+    for node in node_order:
+        if node not in visited:
+            depth[node] = unresolved_depth
+    nodes_by_depth: dict[int, list[str]] = {}
+    for node in node_order:
+        nodes_by_depth.setdefault(depth[node], []).append(node)
+    color_by_node: dict[str, str] = {}
+    for stage, nodes in nodes_by_depth.items():
+        start, end = _SANKEY_STAGE_RAMPS[stage % len(_SANKEY_STAGE_RAMPS)]
+        colors = interpolate_hex_colors(start, end, len(nodes))
+        color_by_node.update(zip(nodes, colors, strict=True))
+    return node_order, tuple(color_by_node[node] for node in node_order), depth
+
+
+def matrix_limits(name: str, lo: float, hi: float) -> tuple[float, float]:
+    """Use a physical zero for counts and center diverging scales around zero."""
+    if name == "matrix_signed":
+        span = max(abs(lo), abs(hi))
+        lo, hi = -span, span
+    elif name == "matrix_counts":
+        lo = 0.0
+    if lo == hi:
+        pad = max(0.5, abs(hi) * 0.01)
+        lo = 0.0 if name == "matrix_counts" else lo - pad
+        hi += pad
+    return lo, hi
+
+
+def matrix_colors(name: str) -> tuple[str, ...]:
+    """101 levels, with a neutral midpoint only for signed measurements."""
+    stops = {
+        "matrix_ocean": ("#F7FAF9", "#BCE2D8", "#5EB4AE", "#28728D", "#1D325A"),
+        "matrix_counts": ("#F8FAFC", "#CADFEF", "#7FB6CE", "#427CA5", "#203758"),
+        "matrix_signed": ("#245380", "#82B7CF", "#F7F7F3", "#E59B78", "#9C3448"),
+    }[name]
+    return (stops[0],) + tuple(
+        color
+        for first, last in zip(stops[:-1], stops[1:], strict=True)
+        for color in interpolate_hex_colors(first, last, 26)[1:]
+    )
+
+
 def series_palette_colors(name: str, count: int) -> tuple[str, ...]:
     """Resolve a non-cycling palette for the visible series count."""
 
     if count < 1:
         raise ValueError("Series count must be positive")
     colors = palette_colors(name)
+    if name == "ink_channels":
+        # Channel identity is encoded by the directly labeled row. Keep
+        # neighbors distinct rather than fading a long stack into pastels.
+        return tuple(colors[i % len(colors)] for i in range(count))
     if count <= len(colors):
         if name == "spectroscopy_temperature" and count > 1:
             indices = [round(index * (len(colors) - 1) / (count - 1)) for index in range(count)]
@@ -332,6 +450,7 @@ def resolve_time_frequency_style(x_title: str, y_title: str, value_title: str) -
     width, height = plot_width + 10.0, plot_height + 5.0
     return AdaptiveOriginStyle(
         profile_name="research-time-frequency", page_width_cm=width, page_height_cm=height,
+        axis_title_size_pt=20.0, heatmap_palette="night_tide_101",
         layer_left_percent=3.5 / width * 100, layer_top_percent=1.5 / height * 100,
         layer_width_percent=plot_width / width * 100, layer_height_percent=plot_height / height * 100,
         frame_line_width_pt=1.1, x_title_upshift_page_percent=0.0,
@@ -369,8 +488,8 @@ def resolve_signal_stack_style(
         profile_name="research-signal-stack", page_width_cm=width, page_height_cm=height,
         layer_left_percent=left / width * 100, layer_top_percent=1.3 / height * 100,
         layer_width_percent=plot_width / width * 100, layer_height_percent=plot_height / height * 100,
-        plot_line_width_pt=1.4, frame_line_width_pt=1.1, x_title_upshift_page_percent=0.0,
-        palette_name="publication_signal",
+        plot_line_width_pt=1.95, frame_line_width_pt=1.1, x_title_upshift_page_percent=0.0,
+        palette_name="ink_channels", open_axes=True,
     )
 
 
@@ -513,6 +632,11 @@ def resolve_adaptive_style(
         transparency = 82.0
         categorical_external_legend = True
     elif plot_kind == "heatmap":
+        heatmap_palette = (
+            "matrix_counts" if template_id == "confusion_matrix" else
+            "matrix_signed" if signed_values else "matrix_ocean"
+        )
+        frame = 1.05
         dense = rows > 12 or series > 10 or rows * series > 120
         if dense:
             # Keep physical type readable and make the cells denser instead of
@@ -532,7 +656,7 @@ def resolve_adaptive_style(
             height = min(36.0, max(21.0, 12.0 + rows * 0.72))
             left = min(35.0, max(17.0, 15.0 + label_len * 0.55))
             layer_height = 82.0
-            layer_width_override = max(52.0, 89.0 - left)
+            layer_width_override = 82.0 - left
         top = 5.0
         axis_title = 18.0
         tick = 17.0
@@ -582,7 +706,10 @@ def resolve_adaptive_style(
         axis_title = 22.0
         tick = 18.0
         legend = 17.0
-        line = 2.2
+        line = 2.9
+        axis_title = 18.0
+        tick = 15.0
+        top = 10.0
         palette = "trajectory3d_family"
         transparency = 0.0
     elif plot_kind == "density_ridgeline3d":
@@ -725,9 +852,50 @@ def resolve_adaptive_style(
         layer_height = min(layer_height, 68.0)
 
     layer_width = layer_width_override or max(34.0, 96.0 - left)
-    external_legend = series > 1 and plot_kind in {
-        "line", "stacked_line", "line_error", "scatter", "diagnostic_curve", "decision_curve"
+    spectral = plot_kind in {"dsc", "nmr", "ftir", "xps_compare", "pl_decay", "pl_spectrum", "uv_vis"}
+    open_axes = spectral or plot_kind in {
+        "line", "stacked_line", "line_error", "scatter", "nyquist", "paired_trajectory",
+        "diagnostic_curve", "decision_curve", "calibration_curve", "bland_altman",
+        "bar_error", "horizontal_bar", "stacked_bar", "percent_stacked_bar",
+        "raw_summary", "violin", "raincloud", "histogram", "bubble", "forest", "grouped_box",
     }
+    if open_axes:
+        frame = 1.2
+        axis_title = 18.0
+        if spectral:
+            line = 2.35 if series <= 4 else 2.0
+    if template_id in {"cv", "lsv", "xas", "xrd", "eis", "trend", "line_error", "scatter"}:
+        palette = "ink_trace"
+        line = 2.55 if series <= 4 else 2.1
+    elif plot_kind in {"diagnostic_curve", "decision_curve", "calibration_curve", "bland_altman"}:
+        palette = "ink_clinical"
+        line = 2.6
+    elif plot_kind in {"raw_summary", "violin", "raincloud", "histogram", "grouped_box", "bubble", "forest"}:
+        palette = "ink_observations"
+        if plot_kind in {"histogram", "bubble"}:
+            palette = "ink_teal"
+        if plot_kind == "forest":
+            line = 1.7
+    elif plot_kind == "paired_trajectory":
+        palette = "ink_paired"
+        line = 1.6
+    elif plot_kind in {"trajectory3d", "density_ridgeline3d"}:
+        palette = "ink_depth"
+    elif plot_kind in {"bar_error", "radar"}:
+        palette = "ink_comparison"
+    elif plot_kind == "horizontal_bar" and not signed_values:
+        palette = "ink_ranks"
+    elif plot_kind == "pie":
+        palette = "ink_parts"
+    elif plot_kind == "stacked_bar":
+        palette = "ink_layers"
+    elif plot_kind == "percent_stacked_bar":
+        palette = "ink_shares"
+
+    external_legend = series > 1 and (spectral or plot_kind in {
+        "line", "stacked_line", "line_error", "scatter", "diagnostic_curve", "decision_curve",
+        "stacked_bar",
+    })
     if external_legend:
         # Add a real page column, preserving the physical plot field rather
         # than squeezing the data or shrinking the typography. Native text
@@ -736,9 +904,7 @@ def resolve_adaptive_style(
         width += max(6.5, min(16.0, 2.5 + legend_label_len * 0.30))
         left *= original_width / width
         layer_width *= original_width / width
-        palette = "publication_signal"
-        line = 2.2
-        frame = 1.3
+        # Preserve the route's own color and stroke contract when reserving a legend.
     return AdaptiveOriginStyle(
         profile_name=f"adaptive-{template_id}-{plot_kind}" + (
             "-external-legend" if external_legend or categorical_external_legend else ""
@@ -758,10 +924,11 @@ def resolve_adaptive_style(
         legend_size_pt=legend,
         plot_line_width_pt=line,
         frame_line_width_pt=frame,
-        major_tick_length_pt=5.5,
-        minor_tick_length_pt=3.0,
-        error_bar_width_pt=1.8,
-        bar_border_width_pt=1.4,
+        open_axes=open_axes,
+        major_tick_length_pt=5.0 if open_axes else 5.5,
+        minor_tick_length_pt=2.7 if open_axes else 3.0,
+        error_bar_width_pt=1.7,
+        bar_border_width_pt=1.0,
         fill_transparency_percent=transparency,
         palette_name=palette,
         heatmap_palette=heatmap_palette,
