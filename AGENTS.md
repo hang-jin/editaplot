@@ -12,7 +12,7 @@ EditaPlot 是本地 Codex Skill。用户提供表格和科研问题，确认方�
 
 - 保持源文件只读。区分原始观测、已计算统计量与视觉编码。涉及单位、区间、拟合和组别的歧义应在冻结方案前澄清，不能凭图补造数据。
 - 仅管理产品启动的 Origin 实例。遵守 `skill/editaplot/references/origin-safety.md`。离线测试、预览、真实绘图和保存后重开验证分别报告。
-- 公共画廊使用已审查的合成数据和实机导出。核对 `tools/build_showcase.py`、画廊清单及模板状态，确保同一模板只展示一个代表案例。保留其他验证资产和来源记录。更新中英文文档，检查图片、样表和导航。
+- 公共画廊使用已审查的合成数据和实机导出。核对 `tools/build_showcase.py`、画廊清单及模板状态，确保同一模板只展示一个代表案例。保留其他验证资产和来源记录。用 `python tools/sync_public_gallery.py --pages-only` 从已核准清单更新中英文页面，检查图片、样表和导航。
 - 新公开素材须按 `CONTRIBUTING.md` 与 `docs/release-boundaries.md` 完成来源和人工复核。不要把自动测试或模型目检记作作者签核。
 
 ## 验证与发布

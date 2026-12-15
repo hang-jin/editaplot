@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -15,6 +16,7 @@ if str(TOOLS) not in sys.path:
 
 import sync_public_gallery as gallery_sync  # noqa: E402
 from build_showcase import CASES  # noqa: E402
+from gallery_pages import END, START, enrich, pages  # noqa: E402
 
 
 def test_gallery_displays_exactly_one_representative_per_public_route() -> None:
@@ -319,3 +321,58 @@ def test_sync_rejects_verified_png_outside_the_case_directory(
             selected_ids=(case_id,),
             registered_titles={case_id: "越界案例"},
         )
+
+
+def _inventory():
+    manifest = ROOT / "assets/gallery/gallery-manifest.json"
+    return json.loads(manifest.read_text(encoding="utf-8"))["cases"]
+
+
+@pytest.mark.parametrize(("lang", "suffix"), [("zh", ""), ("en", ".en")])
+def test_bilingual_gallery_matches_registry_and_has_disjoint_featured_images(lang, suffix):
+    records = _inventory()
+    refreshed = [dict(item) for item in records]
+    enrich(refreshed, gallery_sync._registered_case_metadata(), ROOT)
+    assert refreshed == records
+    guide, featured = pages(records, lang)
+    assert (ROOT / f"docs/gallery{suffix}.md").read_text(encoding="utf-8") == guide
+    readme = (ROOT / f"README{suffix}.md").read_text(encoding="utf-8")
+    assert readme.count(START) == readme.count(END) == 1
+    assert featured in readme
+    main = re.sub(r"<details>.*?</details>", "", guide, flags=re.S)
+    pattern = r'<img src="(?:\.\./)?assets/gallery/([^"]+)\.png"'
+    heroes = re.findall(pattern, readme)
+    primary = re.findall(pattern, main)
+    assert len(heroes) == 4
+    assert len(primary) == 2 * guide.count("<details>")
+    assert len(set(heroes + primary)) == len(heroes + primary)
+    visible = [case for case in CASES if case.display_in_gallery]
+    assert Counter(re.findall(pattern, guide)) == Counter(c.id for c in visible)
+    for case in visible:
+        card = next(td for td in guide.split("</td>") if f"/{case.id}.png" in td)
+        assert f'href="../examples/gallery/{case.data_file}"' in card
+        assert f'href="../runtime/templates/{case.template_id}/data_template.csv"' in card
+    for group in {r["group"] for r in records}:
+        assert f"docs/gallery{suffix}.md#{group}" in featured
+        assert guide.count(f'<a name="{group}"></a>') == 1
+
+
+def test_gallery_rejects_duplicate_images_and_missing_routes():
+    records = [r for r in _inventory() if r["display_in_gallery"]]
+    registry = gallery_sync._registered_case_metadata()
+    records[1]["sha256"] = records[0]["sha256"]
+    with pytest.raises(ValueError, match="Duplicate visible"):
+        enrich(records, registry, ROOT)
+    with pytest.raises(ValueError, match="coverage"):
+        enrich(records[1:], registry, ROOT)
+
+
+def test_pages_only_rejects_changed_images_before_writing(tmp_path):
+    directory = tmp_path / "assets/gallery"
+    directory.mkdir(parents=True)
+    records = _inventory()
+    _write_public_manifest(tmp_path, records)
+    (directory / f"{records[0]['id']}.png").write_bytes(b"unreviewed")
+    with pytest.raises(ValueError, match="image changed"):
+        gallery_sync.refresh_pages(tmp_path)
+    assert not (tmp_path / "docs").exists()

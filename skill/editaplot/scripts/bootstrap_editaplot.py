@@ -44,6 +44,7 @@ CLI_COMMANDS = frozenset(
     {
         "doctor",
         "catalog",
+        "gallery",
         "palettes",
         "inspect",
         "start",

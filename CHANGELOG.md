@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-15 — Find a figure and its data
+
+- Browse seven question-based sections with distinct featured examples. Each card links
+  the original Origin PNG, its synthetic source CSV and the template for new data.
+- Search the same reviewed catalog offline with `gallery`. Keep the 45 public templates,
+  54 verified images and rendering behavior unchanged.
+- Check bilingual navigation, template coverage, duplicate images and sample bindings in CI.
+
 ## 2026-10-25 — clearer homepage and measured heatmap row labels
 
 - Reorganize the Chinese-first README and English mirror around real Origin examples, three

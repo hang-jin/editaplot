@@ -96,6 +96,7 @@ jobs:
           tools/generate_showcase_data.py
           tools/generate_research_data.py
           tools/generate_shap_dashboard_data.py
+          tools/gallery_pages.py
           tools/sync_public_gallery.py
           tools/verify_public_release.py
 

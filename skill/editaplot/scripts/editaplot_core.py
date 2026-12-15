@@ -4017,6 +4017,69 @@ def catalog(*, engine_home: str | Path | None = None) -> dict[str, Any]:
     return {"schema_version": "1.0", "ok": True, "engine_home": str(root), "templates": templates}
 
 
+def gallery(
+    *,
+    engine_home: str | Path | None = None,
+    query: str = "",
+    template_id: str | None = None,
+    group: str | None = None,
+) -> dict[str, Any]:
+    """Read the reviewed gallery beside the configured runtime using only the standard library."""
+    engine = resolve_engine_home(engine_home)
+    directory = engine.parent / "assets" / "gallery"
+    try:
+        manifest = load_json(directory / "gallery-manifest.json")
+    except (EditaPlotError, UnicodeError) as exc:
+        raise EditaPlotError(
+            "gallery_unavailable",
+            "Could not read the gallery. Update the complete EditaPlot repository and check --engine-home.",
+        ) from exc
+    records = manifest.get("cases")
+    if not isinstance(records, list) or not all(isinstance(row, dict) for row in records):
+        raise EditaPlotError("gallery_manifest_invalid", "Expected a list of gallery records.")
+
+    keys = ("id", "template_id", "title_zh", "title_en", "group", "group_zh", "group_en")
+    terms = [term for word in query.split() if (term := _canonical(word))]
+    templates: set[str] = set()
+    cases = []
+    for row in records:
+        if row.get("display_in_gallery") is not True:
+            continue
+        if (
+            not all(isinstance(row.get(key), str) and row[key].strip() for key in (*keys, "data_file"))
+            or not re.fullmatch(r"[a-zA-Z0-9_-]+", row["id"])
+            or not re.fullmatch(r"[a-zA-Z0-9_-]+\.csv", row["data_file"])
+            or row["template_id"] not in VERIFIED_TEMPLATE_IDS
+            or row["template_id"] in templates
+        ):
+            raise EditaPlotError(
+                "gallery_manifest_invalid",
+                "Invalid or duplicate gallery entry. Update the repository and installed Skill together.",
+            )
+        templates.add(row["template_id"])
+        if template_id is not None and template_id != row["template_id"]:
+            continue
+        if group is not None and group != row["group"]:
+            continue
+        fields = {key: row[key] for key in keys}
+        search = " ".join(_canonical(value) for value in fields.values())
+        if query.strip() and (not terms or not all(term in search for term in terms)):
+            continue
+        paths = {
+            "image_path": directory / f"{row['id']}.png",
+            "data_path": engine.parent / "examples" / "gallery" / row["data_file"],
+            "template_path": engine / "templates" / row["template_id"] / "data_template.csv",
+        }
+        for key, path in paths.items():
+            if not path.is_file() or not path.resolve().is_relative_to(engine.parent):
+                raise EditaPlotError("gallery_asset_unavailable", f"Check {key} for {row['id']}.")
+            fields[key] = str(path)
+        cases.append(fields)
+    if not templates or len(templates) != manifest.get("display_case_count"):
+        raise EditaPlotError("gallery_manifest_invalid", "Gallery display count does not match the entries.")
+    return {"schema_version": "1.0", "ok": True, "count": len(cases), "cases": cases}
+
+
 def palette_catalog(
     *,
     engine_home: str | Path | None = None,
@@ -4196,6 +4259,7 @@ __all__ = [
     "build_worker_command",
     "catalog",
     "doctor",
+    "gallery",
     "inspect_data",
     "load_json",
     "recommend_charts",

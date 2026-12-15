@@ -20,34 +20,42 @@
 
 ## 先看看能画什么
 
+<!-- gallery:start -->
+
+从 **45 个模板**中选了四种不同的画法。点图放大，或打开下方的表格，看看需要准备哪些列。
+
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/xps-fit.png"><img src="assets/gallery/xps-fit.png" width="420" alt="真实 Origin XPS 原始谱与已提供分峰，合成教学数据"></a><br>
-      <strong>XPS 原始谱与已提供分峰</strong><br>
-      <sub>按实际列展示背景、包络和组分，不补造缺失峰。</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/xps-fit.png"><img src="assets/gallery/xps-fit.png" width="420" alt="XPS 原始谱与已提供的分峰"></a><br>
+      <strong>XPS 原始谱与已提供的分峰</strong>
+      <br><a href="examples/gallery/xps_fit.csv">示例 CSV</a> · <a href="runtime/templates/xps/data_template.csv">填写模板</a>
     </td>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/medical-grouped-box.png"><img src="assets/gallery/medical-grouped-box.png" width="420" alt="真实 Origin 分组箱线图与原始观测点，合成教学数据"></a><br>
-      <strong>分组箱线与原始点</strong><br>
-      <sub>同时看组间分布和每个观测，而不只看一根柱子。</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/shap-dashboard-blue-red.png"><img src="assets/gallery/shap-dashboard-blue-red.png" width="420" alt="SHAP 重要性、分组贡献与蜂群"></a><br>
+      <strong>SHAP 重要性、分组贡献与蜂群</strong>
+      <br><a href="examples/gallery/shap_dashboard.csv">示例 CSV</a> · <a href="runtime/templates/shap_dashboard/data_template.csv">填写模板</a>
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/shap-dashboard-blue-red.png"><img src="assets/gallery/shap-dashboard-blue-red.png" width="420" alt="真实 Origin SHAP 特征重要性、分组贡献环图与蜂群分栏，合成教学数据"></a><br>
-      <strong>SHAP：重要性、贡献与蜂群</strong><br>
-      <sub>使用上游已提供的逐样本 SHAP；绘图层不训练模型。</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/medical-raincloud.png"><img src="assets/gallery/medical-raincloud.png" width="420" alt="雨云图与原始观测点"></a><br>
+      <strong>雨云图与原始观测点</strong>
+      <br><a href="examples/gallery/medical_raincloud.csv">示例 CSV</a> · <a href="runtime/templates/raincloud/data_template.csv">填写模板</a>
     </td>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/heatmap-dense-30x30.png"><img src="assets/gallery/heatmap-dense-30x30.png" width="420" alt="真实 Origin 30乘30高密度热力图与独立色标，900个合成教学源值"></a><br>
-      <strong>30 × 30 高密度热力图</strong><br>
-      <sub>保留全部 900 个源值与行列顺序，不插值、不自动聚类。</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/circular-network.png"><img src="assets/gallery/circular-network.png" width="420" alt="多阶段有向加权环形网络图"></a><br>
+      <strong>多阶段有向加权环形网络图</strong>
+      <br><a href="examples/gallery/circular_network.csv">示例 CSV</a> · <a href="runtime/templates/circular_network/data_template.csv">填写模板</a>
     </td>
   </tr>
 </table>
 
-这些示例都用**合成教学数据，由真实 Origin 生成**，不代表实验或临床结论。点击图片可以看原图。
+图由 **Origin 实机** 使用合成教学数据生成，不代表实验或临床结论。
+
+[光谱与热分析](docs/gallery.md#spectra) · [荧光与时序信号](docs/gallery.md#signals) · [分布与组间差异](docs/gallery.md#groups) · [模型评估与解释](docs/gallery.md#models) · [组成与流向](docs/gallery.md#flows) · [关系、矩阵与趋势](docs/gallery.md#patterns) · [电化学与三维曲线](docs/gallery.md#electrochem)
+
+<!-- gallery:end -->
 
 **[浏览全部 45 条绘图路线 →](docs/gallery.md)**　[荧光 / EEG 研究信号](docs/research_signals.md)　[English gallery](docs/gallery.en.md)
 
@@ -155,6 +163,10 @@ Set-Location editaplot
 ~~~
 
 ## 按你的数据选择模板
+
+还没有数据也可以先选图。试着问 Codex「用 EditaPlot 找两种展示组间差异的图，给我原图、示例 CSV 和填写模板。」填写前请替换预填行，核对单位和正负号。
+
+在已安装的项目目录里，也可以运行 `.\editaplot.cmd gallery --query "热力图"` 查找样图，无需启动 Origin。
 
 我目前维护 **45 条公开绘图路线**。同一路线可适配不同系列数、列名或已支持的显示模式，不需要为每种材料重新做一个模板。先看格式，再把自己的数据交给 Codex。
 

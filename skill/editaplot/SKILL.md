@@ -1,6 +1,6 @@
 ---
 name: editaplot
-description: Analyze local scientific CSV, TXT, XLS, or XLSX data; recommend publication-informed charts and Chinese scientific palettes; freeze a reproducible plan; and automate editable figures through a callable local Origin/OriginPro installation on physical Windows 10/11 x64. Use for beginner “drop in a file and draw it” requests; XPS, XRD, XAS, PL/TRPL, DSC, NMR, FTIR/IR, UV-Vis, electrochemistry, medical/AI evidence, distribution, relationship, error-bar, bar, stacked, pie, Sankey, radar, heatmap, or verified 3D workflows; project-local Python setup; palette selection; and OPJU/PNG/PDF/TIF verification. Do not use on macOS, Linux, WSL, Wine/CrossOver, Parallels, or other VMs; to install or modify Origin; to redistribute reference images; or to claim an unverified Origin route.
+description: Find reviewed example figures and CSV templates offline, or analyze local scientific CSV, TXT, XLS, or XLSX data; recommend publication-informed charts and Chinese scientific palettes; freeze a reproducible plan; and automate editable figures through a callable local Origin/OriginPro installation on physical Windows 10/11 x64. Use for beginner “drop in a file and draw it” requests; XPS, XRD, XAS, PL/TRPL, DSC, NMR, FTIR/IR, UV-Vis, electrochemistry, medical/AI evidence, distribution, relationship, error-bar, bar, stacked, pie, Sankey, radar, heatmap, or verified 3D workflows; project-local Python setup; palette selection; and OPJU/PNG/PDF/TIF verification. Do not use on macOS, Linux, WSL, Wine/CrossOver, Parallels, or other VMs; to install or modify Origin; to redistribute reference images; or to claim an unverified Origin route.
 ---
 
 # EditaPlot
@@ -8,6 +8,16 @@ description: Analyze local scientific CSV, TXT, XLS, or XLSX data; recommend pub
 Turn a scientific question and a read-only table into an auditable, editable Origin figure. Keep
 the beginner experience conversational; use the deterministic engine for inspection, planning,
 rendering, exporting, and readback.
+
+## Choose the entry point
+
+- For a gallery or example request, use the installed launcher with `gallery --query "<topic>"`
+  or `gallery --template-id <id>`. Show a few distinct matches in the user's language. Link each
+  original PNG, its synthetic CSV and its input template. Some templates contain example rows.
+  Explain what to replace and check signs and units. Browsing requires no user table or Origin session.
+- If the user wants to plot their own data, treat a gallery pick as an expression of intent.
+  Inspect the actual table and confirm its scientific meaning before planning or rendering.
+  For a request to inspect only, stop after explaining the columns and uncertainties.
 
 ## Request only scoped Windows permissions
 

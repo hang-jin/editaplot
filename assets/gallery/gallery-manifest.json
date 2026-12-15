@@ -7,42 +7,67 @@
     {
       "id": "bar-error-groups",
       "title_zh": "分组柱状图与 SD 误差棒",
-      "title_en": "grouped bar with SD error bars",
+      "title_en": "Grouped bars with SD error bars",
       "display_in_gallery": true,
       "sha256": "a7e086f9fc3dc5ca326fb54f9e6a6012107e441ff5de41752093c2d32f4a035c",
-      "size_bytes": 31281
+      "size_bytes": 31281,
+      "template_id": "bar",
+      "data_file": "bar_grouped_error.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "bubble-indexed-size",
-      "title_zh": "大小编码气泡关系图",
-      "title_en": "bubble indexed size relationship",
+      "title_zh": "气泡图与样本量",
+      "title_en": "Bubble size by sample count",
       "display_in_gallery": true,
       "sha256": "e3c27979e9dbae196dc700a1a7da40178d55aa2ec339f64754f86d4dc6ff7e49",
-      "size_bytes": 46132
+      "size_bytes": 46132,
+      "template_id": "bubble",
+      "data_file": "bubble_indexed_size.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "circular-network",
-      "title_zh": "多阶段环形有向加权网络图",
-      "title_en": "two-period circular directed weighted network",
+      "title_zh": "多阶段有向加权环形网络图",
+      "title_en": "Directed networks across stages",
       "display_in_gallery": true,
       "sha256": "339dd5ef282ff5d0d2d3638468dead02e8c8cfac4d7919fd5c8d4bb714db8999",
-      "size_bytes": 65143
+      "size_bytes": 65143,
+      "template_id": "circular_network",
+      "data_file": "circular_network.csv",
+      "group": "flows",
+      "group_zh": "组成与流向",
+      "group_en": "Composition and flow"
     },
     {
       "id": "cv-cycles",
       "title_zh": "CV 循环伏安曲线",
-      "title_en": "CV cyclic voltammetry",
+      "title_en": "Cyclic voltammetry",
       "display_in_gallery": true,
       "sha256": "322a541d8eb6ca07de91e0800b3ac741b4c6ce2960d8040453cd380f88a6c3c1",
-      "size_bytes": 36031
+      "size_bytes": 36031,
+      "template_id": "cv",
+      "data_file": "cv_cycles.csv",
+      "group": "electrochem",
+      "group_zh": "电化学与三维曲线",
+      "group_en": "Electrochemistry and 3D curves"
     },
     {
       "id": "density-ridgeline3d",
-      "title_zh": "三维双密度曲线与基线焦点",
-      "title_en": "3D dual-density ridgeline with supplied baseline focal locators",
+      "title_zh": "三维双密度与基线标记",
+      "title_en": "3D paired densities with baseline markers",
       "display_in_gallery": true,
       "sha256": "14ae5b08257482a018902aa547151c827e5c8fe76f718b4c90f3c32bd4b47bbc",
-      "size_bytes": 164155
+      "size_bytes": 164155,
+      "template_id": "density_ridgeline3d",
+      "data_file": "density_ridgeline3d.csv",
+      "group": "electrochem",
+      "group_zh": "电化学与三维曲线",
+      "group_en": "Electrochemistry and 3D curves"
     },
     {
       "id": "diverging-effects",
@@ -50,63 +75,103 @@
       "title_en": "diverging signed-effect horizontal bars",
       "display_in_gallery": false,
       "sha256": "e9b0d7d948f7d5cb5a47f44e8cd2e67e8923612b40e41b5a633e3cea3868ac60",
-      "size_bytes": 28641
+      "size_bytes": 28641,
+      "template_id": "horizontal_bar",
+      "data_file": "diverging_effects.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "dsc-multi",
       "title_zh": "DSC 多样品热流曲线",
-      "title_en": "DSC multi-sample heat flow comparison",
+      "title_en": "DSC heat flow by sample",
       "display_in_gallery": true,
       "sha256": "449c5241498a8fb62fca80e63fdd36b3ffad662b3b694403d2468daf2d90cf01",
-      "size_bytes": 59586
+      "size_bytes": 59586,
+      "template_id": "dsc",
+      "data_file": "dsc_multi.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "eis-nyquist",
       "title_zh": "EIS Nyquist 阻抗图",
-      "title_en": "EIS Nyquist impedance",
+      "title_en": "EIS Nyquist plot",
       "display_in_gallery": true,
       "sha256": "702f7636e2d082304e6735838ea02a4b35bbef9391bd8ee3d7f5491ed3f228bc",
-      "size_bytes": 36946
+      "size_bytes": 36946,
+      "template_id": "eis",
+      "data_file": "eis_nyquist.csv",
+      "group": "electrochem",
+      "group_zh": "电化学与三维曲线",
+      "group_en": "Electrochemistry and 3D curves"
     },
     {
       "id": "event-raster",
-      "title_zh": "已提供事件与试次栅格",
-      "title_en": "supplied event raster with empty trial inventory",
+      "title_zh": "事件栅格与空试次",
+      "title_en": "Event raster including empty trials",
       "display_in_gallery": true,
       "sha256": "2fcac68272c1a12dc24e790f2c7e82a038ca8e68a841d597d173b9fa98ddee5e",
-      "size_bytes": 69410
+      "size_bytes": 69410,
+      "template_id": "event_raster",
+      "data_file": "event_raster.csv",
+      "group": "signals",
+      "group_zh": "荧光与时序信号",
+      "group_en": "Fluorescence and signals"
     },
     {
       "id": "flim-phasor",
-      "title_zh": "FLIM 荧光寿命相量分布",
+      "title_zh": "FLIM 荧光寿命相量图",
       "title_en": "FLIM phasor distribution",
       "display_in_gallery": true,
       "sha256": "e084c5fab2c2af3267acd1595861ef123140fcb33ef081937434364cc410491f",
-      "size_bytes": 33137
+      "size_bytes": 33137,
+      "template_id": "flim_phasor",
+      "data_file": "flim_phasor.csv",
+      "group": "signals",
+      "group_zh": "荧光与时序信号",
+      "group_en": "Fluorescence and signals"
     },
     {
       "id": "forest-intervals",
-      "title_zh": "效应量森林图",
-      "title_en": "forest effect confidence interval",
+      "title_zh": "森林图与效应量置信区间",
+      "title_en": "Forest plot with confidence intervals",
       "display_in_gallery": true,
       "sha256": "df26aadc469869023ee99f5cca5efa0b6eb46830b44212baf0fc784543014374",
-      "size_bytes": 28210
+      "size_bytes": 28210,
+      "template_id": "forest",
+      "data_file": "forest_intervals.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "ftir-temperature-series",
-      "title_zh": "FTIR 温度序列光谱",
-      "title_en": "FTIR temperature series comparison",
+      "title_zh": "FTIR 红外光谱温度序列",
+      "title_en": "FTIR spectra by temperature",
       "display_in_gallery": true,
       "sha256": "158c060277c3558098897a1da3cb43d4332e1ce026134184a768924ba821f3ac",
-      "size_bytes": 81442
+      "size_bytes": 81442,
+      "template_id": "ftir",
+      "data_file": "ftir_temperature_series.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "heatmap-dense-30x30",
-      "title_zh": "30×30 高密度热力图",
-      "title_en": "dense 30 by 30 heatmap matrix",
+      "title_zh": "30 × 30 高密度热力图",
+      "title_en": "30 × 30 heatmap",
       "display_in_gallery": true,
       "sha256": "85ab4caddc7599f31cbf87e8fc5a196b623124500985dcaba2f83442de44c24a",
-      "size_bytes": 64245
+      "size_bytes": 64245,
+      "template_id": "heatmap",
+      "data_file": "heatmap_dense_30x30.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "heatmap-dense-40x40",
@@ -114,7 +179,12 @@
       "title_en": "dense 40 by 40 heatmap matrix",
       "display_in_gallery": false,
       "sha256": "b5538ea18a688e81ceb960f7f47d8f113d108c7794482b0f111d0092085b668d",
-      "size_bytes": 61710
+      "size_bytes": 61710,
+      "template_id": "heatmap",
+      "data_file": "heatmap_dense_40x40.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "heatmap-results",
@@ -122,87 +192,142 @@
       "title_en": "annotated results heatmap matrix",
       "display_in_gallery": false,
       "sha256": "3b7227364fc46af85f2326225eead9019d7ab1e016ecf6f8fde4823ac9898e6e",
-      "size_bytes": 78432
+      "size_bytes": 78432,
+      "template_id": "heatmap",
+      "data_file": "heatmap_results.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "histogram-frozen-bins",
       "title_zh": "固定分箱直方图",
-      "title_en": "histogram frequency distribution",
+      "title_en": "Histogram with fixed bins",
       "display_in_gallery": true,
       "sha256": "734c8da4e37428ab4fc47deb5d391824a46fa898bf32901c0814e426f271d06e",
-      "size_bytes": 28878
+      "size_bytes": 28878,
+      "template_id": "histogram",
+      "data_file": "histogram_values.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "horizontal-long-labels",
       "title_zh": "长标签横向条形图",
-      "title_en": "horizontal bar for long labels",
+      "title_en": "Horizontal bars with long labels",
       "display_in_gallery": true,
       "sha256": "8439248e37a1417bee2a6b1c623ec3fc94d118335b048840772ac821644ce409",
-      "size_bytes": 33466
+      "size_bytes": 33466,
+      "template_id": "horizontal_bar",
+      "data_file": "horizontal_long_labels.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "line-error",
-      "title_zh": "带 SD / SEM 的趋势图",
-      "title_en": "trend with SD and SEM error bars",
+      "title_zh": "趋势折线图与 SD 误差棒",
+      "title_en": "Trends with SD error bars",
       "display_in_gallery": true,
       "sha256": "09cc85efdb57458bc0ef1575d8a1359caf954e75a5947fc0af216f37408e6b4a",
-      "size_bytes": 31073
+      "size_bytes": 31073,
+      "template_id": "line_error",
+      "data_file": "line_error.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "lsv-multi",
       "title_zh": "LSV 线性扫描曲线",
-      "title_en": "LSV linear sweep",
+      "title_en": "Linear sweep voltammetry",
       "display_in_gallery": true,
       "sha256": "f8b0b1260755b1742e632f1934e3984e598c9cb94034978c436b458bc5722a4d",
-      "size_bytes": 35704
+      "size_bytes": 35704,
+      "template_id": "lsv",
+      "data_file": "lsv_multi.csv",
+      "group": "electrochem",
+      "group_zh": "电化学与三维曲线",
+      "group_en": "Electrochemistry and 3D curves"
     },
     {
       "id": "medical-agreement",
       "title_zh": "Bland–Altman 一致性图",
-      "title_en": "Bland Altman medical measurement agreement",
+      "title_en": "Bland–Altman agreement plot",
       "display_in_gallery": true,
       "sha256": "3b970d5c57347bef3f35d684ef8ee30aff9b2253f80e31a72570e6e903d13e68",
-      "size_bytes": 39699
+      "size_bytes": 39699,
+      "template_id": "bland_altman",
+      "data_file": "medical_bland_altman.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "medical-calibration",
-      "title_zh": "医学模型校准曲线",
-      "title_en": "medical model calibration curve reliability",
+      "title_zh": "校准曲线与实际比例",
+      "title_en": "Calibration curve",
       "display_in_gallery": true,
       "sha256": "b50c80bcefc60e12d22df43c98c161e7ea39defd4c10231ada7b1bee99e2d535",
-      "size_bytes": 48240
+      "size_bytes": 48240,
+      "template_id": "calibration_curve",
+      "data_file": "medical_calibration.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "medical-confusion",
-      "title_zh": "医学分类混淆矩阵",
-      "title_en": "medical classification confusion matrix",
+      "title_zh": "分类混淆矩阵",
+      "title_en": "Confusion matrix",
       "display_in_gallery": true,
       "sha256": "3ce9a7e505771dd70104674c37f0d8296726755c9cd84e0fd08b7d858b18671b",
-      "size_bytes": 42745
+      "size_bytes": 42745,
+      "template_id": "confusion_matrix",
+      "data_file": "medical_confusion.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "medical-decision",
-      "title_zh": "医学决策曲线 DCA",
-      "title_en": "medical decision curve DCA net benefit",
+      "title_zh": "DCA 决策曲线与净获益",
+      "title_en": "Decision curves and net benefit",
       "display_in_gallery": true,
       "sha256": "cebe2f031c5f21bc2d0e0f2a9f6c97487d220f08d5fa3a0d0ea94a84f043bf3d",
-      "size_bytes": 40465
+      "size_bytes": 40465,
+      "template_id": "decision_curve",
+      "data_file": "medical_decision.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "medical-grouped-box",
-      "title_zh": "医学分组箱线图与原始点",
-      "title_en": "medical grouped boxplot with raw observations",
+      "title_zh": "分组箱线图与原始观测点",
+      "title_en": "Grouped boxplots with raw observations",
       "display_in_gallery": true,
       "sha256": "ab5ad4004bcce5054a94c368ba2d6cb5a9bbcc1be6ee1580eadf0e6e2186c3cc",
-      "size_bytes": 44179
+      "size_bytes": 44179,
+      "template_id": "grouped_box",
+      "data_file": "grouped_box_medical.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "medical-longitudinal",
-      "title_zh": "配对纵向医学轨迹",
-      "title_en": "paired longitudinal medical trajectory",
+      "title_zh": "配对纵向轨迹",
+      "title_en": "Paired longitudinal trajectories",
       "display_in_gallery": true,
       "sha256": "6667d13ec28c7e6fd24493ac13e1d347fa6a5c15f986c0ba57303461651a8eb7",
-      "size_bytes": 49506
+      "size_bytes": 49506,
+      "template_id": "paired_trajectory",
+      "data_file": "medical_paired.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "medical-pr",
@@ -210,55 +335,90 @@
       "title_en": "medical imaging precision recall PR curve",
       "display_in_gallery": false,
       "sha256": "a9e924b07bd6cf0cf7f4cfc0fac1683fae3ded64280b9cd8eeffc3cce300c762",
-      "size_bytes": 41232
+      "size_bytes": 41232,
+      "template_id": "diagnostic_curve",
+      "data_file": "medical_pr.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "medical-raincloud",
-      "title_zh": "医学 Raincloud 原始分布图",
-      "title_en": "medical imaging Raincloud raw distribution",
+      "title_zh": "雨云图与原始观测点",
+      "title_en": "Raincloud with raw observations",
       "display_in_gallery": true,
       "sha256": "a4ef2162967535d37f18768f590d5570e19c99d4f0adc8cee92270dd3cebe38e",
-      "size_bytes": 63152
+      "size_bytes": 63152,
+      "template_id": "raincloud",
+      "data_file": "medical_raincloud.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "medical-roc",
-      "title_zh": "医学模型 ROC 曲线",
-      "title_en": "medical imaging ROC diagnostic curve",
+      "title_zh": "模型 ROC 曲线",
+      "title_en": "ROC curves",
       "display_in_gallery": true,
       "sha256": "c44b3ecb1eca6551698cceb1efdd5f48f61d9f042c26a26353933cfc42d454e6",
-      "size_bytes": 47756
+      "size_bytes": 47756,
+      "template_id": "diagnostic_curve",
+      "data_file": "medical_roc.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "medical-shap",
-      "title_zh": "复合 SHAP 特征贡献图",
-      "title_en": "medical imaging composite SHAP beeswarm mean importance and grouped contribution",
+      "title_zh": "SHAP 特征贡献汇总",
+      "title_en": "SHAP feature contribution summary",
       "display_in_gallery": true,
       "sha256": "6437540e2e4ec05a9d1cdab32aac259f432dda15c2db54a934cb08f78ff0ad41",
-      "size_bytes": 107557
+      "size_bytes": 107557,
+      "template_id": "shap_summary",
+      "data_file": "medical_shap_summary.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "nmr-comparison",
-      "title_zh": "19F NMR 光谱对比",
-      "title_en": "19F NMR spectrum comparison",
+      "title_zh": "¹⁹F NMR 核磁共振谱对比",
+      "title_en": "¹⁹F NMR spectra",
       "display_in_gallery": true,
       "sha256": "9772e573463422f24847394f8435c70adaddcaf4e95a572ac6c8625d682fa70e",
-      "size_bytes": 41013
+      "size_bytes": 41013,
+      "template_id": "nmr",
+      "data_file": "nmr_comparison.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "percent-composition",
       "title_zh": "百分比堆叠组成图",
-      "title_en": "percentage composition with confirmed row denominator",
+      "title_en": "Percentage composition",
       "display_in_gallery": true,
       "sha256": "d188c40ab525d085757175c2249ae5ab5cc8f5bc3d38a0937cf672426a03abfd",
-      "size_bytes": 60837
+      "size_bytes": 60837,
+      "template_id": "percent_stacked_bar",
+      "data_file": "percent_composition.csv",
+      "group": "flows",
+      "group_zh": "组成与流向",
+      "group_en": "Composition and flow"
     },
     {
       "id": "pie-five-parts",
       "title_zh": "少类别饼图",
-      "title_en": "pie part-to-whole",
+      "title_en": "Shares of a total",
       "display_in_gallery": true,
       "sha256": "5a25a449965b6ebc571b00ff085f5ea18d66ffacb7ef55e293b5a116da4e69e0",
-      "size_bytes": 69833
+      "size_bytes": 69833,
+      "template_id": "pie",
+      "data_file": "pie_five_parts.csv",
+      "group": "flows",
+      "group_zh": "组成与流向",
+      "group_en": "Composition and flow"
     },
     {
       "id": "pl-steady-state",
@@ -266,7 +426,12 @@
       "title_en": "steady-state PL emission spectrum",
       "display_in_gallery": false,
       "sha256": "2c2d7352ee2e287a441504d67530be67e52f782a05ec8f4a2dd9e74c3da43b57",
-      "size_bytes": 60539
+      "size_bytes": 60539,
+      "template_id": "pl",
+      "data_file": "pl_steady_state.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "pl-temperature-series",
@@ -274,55 +439,90 @@
       "title_en": "steady-state PL temperature series",
       "display_in_gallery": false,
       "sha256": "211253908985f3e47287c33cb9f81d0559321e331b5ad4c188248cd743e09916",
-      "size_bytes": 74572
+      "size_bytes": 74572,
+      "template_id": "pl",
+      "data_file": "pl_temperature_series.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "pl-trpl",
-      "title_zh": "PL / TRPL 光致发光",
-      "title_en": "TRPL photoluminescence decay with user supplied fits",
+      "title_zh": "TRPL 衰减与已有拟合",
+      "title_en": "TRPL decay with supplied fits",
       "display_in_gallery": true,
       "sha256": "e7dab14f4016fa19b4b1403232212649cd24215869b6f68af3ecc992024b2ad4",
-      "size_bytes": 61157
+      "size_bytes": 61157,
+      "template_id": "pl",
+      "data_file": "pl_trpl.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "radar-multimetric",
       "title_zh": "多指标雷达图",
-      "title_en": "radar multimetric comparison",
+      "title_en": "Radar chart across metrics",
       "display_in_gallery": true,
       "sha256": "6628b4cc66a714562e417a1401808110140b509c00202348e6b88ae63b61bb3c",
-      "size_bytes": 167592
+      "size_bytes": 167592,
+      "template_id": "radar",
+      "data_file": "radar_multimetric.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "raw-observations",
       "title_zh": "原始观测点与中位数",
-      "title_en": "raw observations dot summary",
+      "title_en": "Raw observations and medians",
       "display_in_gallery": true,
       "sha256": "426b9755635edb5b4536bc72ce7e150b10f2b5669a54e32f6236807f8ab3adf2",
-      "size_bytes": 29606
+      "size_bytes": 29606,
+      "template_id": "raw_summary",
+      "data_file": "raw_observations.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "sankey-flow",
-      "title_zh": "多阶段桑基流向图",
-      "title_en": "four-stage Sankey flow",
+      "title_zh": "四阶段桑基图",
+      "title_en": "Four-stage Sankey diagram",
       "display_in_gallery": true,
       "sha256": "1459c96520a7a4237a78d5e383eb3d0e3cac7a3bc295964503532a3eb6651d15",
-      "size_bytes": 108224
+      "size_bytes": 108224,
+      "template_id": "sankey",
+      "data_file": "sankey_four_stage.csv",
+      "group": "flows",
+      "group_zh": "组成与流向",
+      "group_en": "Composition and flow"
     },
     {
       "id": "scatter-dense",
       "title_zh": "多组密集散点图",
-      "title_en": "dense scatter relationship",
+      "title_en": "Dense scatter by group",
       "display_in_gallery": true,
       "sha256": "3b1d17fc6a9cb82bee6233e71db946d9e8f8ae347bd43a58c91ca2349a6744af",
-      "size_bytes": 62097
+      "size_bytes": 62097,
+      "template_id": "scatter",
+      "data_file": "scatter_dense.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "shap-dashboard-blue-red",
-      "title_zh": "SHAP 分栏与双层环图 · 蓝白酒红",
-      "title_en": "SHAP importance nested doughnut and beeswarm (blue_red)",
+      "title_zh": "SHAP 重要性、分组贡献与蜂群",
+      "title_en": "SHAP importance, groups and beeswarm",
       "display_in_gallery": true,
       "sha256": "ac66f48e6b6ccd7ae1da20c3f29504b544a4dff58bb2e4f7194c5df7c73414d1",
-      "size_bytes": 152810
+      "size_bytes": 152810,
+      "template_id": "shap_dashboard",
+      "data_file": "shap_dashboard.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "shap-dashboard-red-blue",
@@ -330,7 +530,12 @@
       "title_en": "SHAP importance nested doughnut and beeswarm (red_blue)",
       "display_in_gallery": false,
       "sha256": "6cd1c9cc01fe33c9d8472269702f43e04db8841eaaae8bfe014c3d2987e430dc",
-      "size_bytes": 153129
+      "size_bytes": 153129,
+      "template_id": "shap_dashboard",
+      "data_file": "shap_dashboard.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "shap-dashboard-viridis",
@@ -338,47 +543,77 @@
       "title_en": "SHAP importance nested doughnut and beeswarm (viridis)",
       "display_in_gallery": false,
       "sha256": "a152b9febf8c2b69dafb6f833b9ce48f287d2cc247a9d78ed75ff4ef50c35f31",
-      "size_bytes": 152322
+      "size_bytes": 152322,
+      "template_id": "shap_dashboard",
+      "data_file": "shap_dashboard.csv",
+      "group": "models",
+      "group_zh": "模型评估与解释",
+      "group_en": "Model evaluation and interpretation"
     },
     {
       "id": "signal-stack",
       "title_zh": "多通道信号与共同幅度尺",
-      "title_en": "multichannel processed signal traces",
+      "title_en": "Multichannel traces on a shared amplitude scale",
       "display_in_gallery": true,
       "sha256": "85501bbe1f7bb98c69e28f1367eab463647f59c27c3b3039f41c2a75f202a1f2",
-      "size_bytes": 90591
+      "size_bytes": 90591,
+      "template_id": "signal_stack",
+      "data_file": "signal_stack.csv",
+      "group": "signals",
+      "group_zh": "荧光与时序信号",
+      "group_en": "Fluorescence and signals"
     },
     {
       "id": "stacked-composition",
       "title_zh": "绝对值堆叠组成图",
-      "title_en": "absolute stacked composition",
+      "title_en": "Stacked amounts",
       "display_in_gallery": true,
       "sha256": "8508b81ee323d61dc40b5df6452201742986c668a49d0e8f35cf25a61ebc206e",
-      "size_bytes": 38598
+      "size_bytes": 38598,
+      "template_id": "stacked_bar",
+      "data_file": "stacked_composition.csv",
+      "group": "flows",
+      "group_zh": "组成与流向",
+      "group_en": "Composition and flow"
     },
     {
       "id": "time-frequency",
-      "title_zh": "时间–频率物理矩阵",
-      "title_en": "precomputed time frequency matrix",
+      "title_zh": "时频图与已计算功率矩阵",
+      "title_en": "Precomputed time–frequency power",
       "display_in_gallery": true,
       "sha256": "7b2a17014f3067a3c04f8d938dde714d504265a583dc4a825b9ef3ac14896d72",
-      "size_bytes": 67662
+      "size_bytes": 67662,
+      "template_id": "time_frequency",
+      "data_file": "time_frequency.csv",
+      "group": "signals",
+      "group_zh": "荧光与时序信号",
+      "group_en": "Fluorescence and signals"
     },
     {
       "id": "trajectory3d",
       "title_zh": "三维多条件 Nyquist 轨迹",
-      "title_en": "multi-position 3D Nyquist trajectory",
+      "title_en": "3D Nyquist trajectories by position",
       "display_in_gallery": true,
       "sha256": "06a4bdf973ebb6154fcf1a1856377f2b8248c7bef00132ba404625b6022108c9",
-      "size_bytes": 383974
+      "size_bytes": 383974,
+      "template_id": "trajectory3d",
+      "data_file": "trajectory3d.csv",
+      "group": "electrochem",
+      "group_zh": "电化学与三维曲线",
+      "group_en": "Electrochemistry and 3D curves"
     },
     {
       "id": "trend-progression",
       "title_zh": "多系列进展折线图",
-      "title_en": "multi-series progression trendline",
+      "title_en": "Progress across stages",
       "display_in_gallery": true,
       "sha256": "c4cec750c803767e78859f7f8ed41bd472b645830e30f95a9801626a668efac1",
-      "size_bytes": 31677
+      "size_bytes": 31677,
+      "template_id": "trend",
+      "data_file": "trend_progression.csv",
+      "group": "patterns",
+      "group_zh": "关系、矩阵与趋势",
+      "group_en": "Relationships, matrices and trends"
     },
     {
       "id": "uv-vis-multi",
@@ -386,55 +621,90 @@
       "title_en": "UV-vis multi-sample absorbance comparison",
       "display_in_gallery": false,
       "sha256": "b4b5d41f8ae40b00381cb0d5c7b78198478e329c59d4695a9abfbae0211c26e7",
-      "size_bytes": 50955
+      "size_bytes": 50955,
+      "template_id": "uv_vis",
+      "data_file": "uv_vis_multi.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "uv-vis-tauc",
-      "title_zh": "UV–Vis 与可选 Tauc 插图",
-      "title_en": "UV-vis absorbance with supplied Tauc inset",
+      "title_zh": "UV–Vis 吸收谱与 Tauc 插图",
+      "title_en": "UV–Vis absorption with supplied Tauc inset",
       "display_in_gallery": true,
       "sha256": "37ea2f036996d36c3e0b1b5917e37b8c7fa3ab93438d24c591edfe6ca8a98c58",
-      "size_bytes": 43065
+      "size_bytes": 43065,
+      "template_id": "uv_vis",
+      "data_file": "uv_vis_tauc.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "violin-distributions",
-      "title_zh": "小提琴分布对比",
-      "title_en": "violin distribution comparison",
+      "title_zh": "小提琴图与分布对比",
+      "title_en": "Violin plots by group",
       "display_in_gallery": true,
       "sha256": "4f0e07dad5ee0fd9b69b11063188ae9440f81e0c3f8b6c6899891cb32f92614f",
-      "size_bytes": 78166
+      "size_bytes": 78166,
+      "template_id": "violin",
+      "data_file": "violin_distributions.csv",
+      "group": "groups",
+      "group_zh": "分布与组间差异",
+      "group_en": "Distributions and uncertainty"
     },
     {
       "id": "xas-profiles",
       "title_zh": "XAS 吸收谱对比",
-      "title_en": "XAS absorption spectrum",
+      "title_en": "XAS absorption spectra",
       "display_in_gallery": true,
       "sha256": "11743c0a8b36c3af11bb8790ff64365eb97ea54e64f2d628ff2ee4aee7f7a3b3",
-      "size_bytes": 37622
+      "size_bytes": 37622,
+      "template_id": "xas",
+      "data_file": "xas_profiles.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "xps-comparison",
       "title_zh": "XPS 多样品谱线对比",
-      "title_en": "XPS multi-spectrum comparison",
+      "title_en": "XPS spectra by sample",
       "display_in_gallery": true,
       "sha256": "10c9121d701005b86c1bb2685fc74dab580ddc75efeefb34c5b18bc2eb06943a",
-      "size_bytes": 47338
+      "size_bytes": 47338,
+      "template_id": "xps_compare",
+      "data_file": "xps_compare.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "xps-fit",
-      "title_zh": "XPS 峰拟合",
-      "title_en": "XPS peak fitting",
+      "title_zh": "XPS 原始谱与已提供的分峰",
+      "title_en": "XPS with supplied fit components",
       "display_in_gallery": true,
       "sha256": "d89eeec96d0bd909c2056eb4dfcab49e72ebb5f35defcbe9cc83b068a6de3e62",
-      "size_bytes": 92191
+      "size_bytes": 92191,
+      "template_id": "xps",
+      "data_file": "xps_fit.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     },
     {
       "id": "xrd-multi",
       "title_zh": "XRD 多谱线对比",
-      "title_en": "XRD multi-series comparison",
+      "title_en": "XRD diffraction patterns",
       "display_in_gallery": true,
       "sha256": "3616581a3a367edda8df5cf47413259b5e084285dfc1bb3e8c0fb40d239293b3",
-      "size_bytes": 43597
+      "size_bytes": 43597,
+      "template_id": "xrd",
+      "data_file": "xrd_multi.csv",
+      "group": "spectra",
+      "group_zh": "光谱与热分析",
+      "group_en": "Spectra and thermal analysis"
     }
   ]
 }

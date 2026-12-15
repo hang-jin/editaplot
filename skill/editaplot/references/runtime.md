@@ -182,6 +182,14 @@ If primary activation and cleanup both fail, the worker exposes only four stable
 raw HRESULT, or raw COM text. Both pairs are evidence for diagnosis, not permission for another
 automatic retry.
 
+## Find a figure offline
+
+After setup, run `editaplot.cmd gallery` to list representative cases. Use
+`gallery --query "热力图"`, `gallery --group signals` or `gallery --template-id xps` to narrow them.
+Combine filters to intersect results. If no cases match, try a broader term. Each match links the
+figure, the exact synthetic sample and an input template that may contain prefilled rows.
+Replace those rows. Check signs and units before mapping data, especially for impedance and CV.
+
 ## Beginner entry point
 
 ```powershell

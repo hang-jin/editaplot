@@ -11,6 +11,8 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from gallery_pages import enrich, write_pages
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "showcase" / "gallery"
 OUTPUT = ROOT / "assets" / "gallery"
@@ -49,6 +51,8 @@ def _registered_case_metadata() -> dict[str, dict[str, object]]:
         if case_id in result:
             raise RuntimeError(f"Duplicate showcase case ID: {case_id}")
         result[case_id] = {
+            "template_id": case.template_id,
+            "data_file": case.data_file,
             "title_zh": str(title_zh),
             "title_en": str(title_en),
             "display_in_gallery": bool(getattr(case, "display_in_gallery", True)),
@@ -336,6 +340,8 @@ def sync_gallery(
             }
         )
     display_case_count = sum(bool(record["display_in_gallery"]) for record in records)
+    if registered_titles is None:
+        enrich(records, registry_metadata, root)
     manifest_path.write_text(
         json.dumps(
             {
@@ -354,95 +360,39 @@ def sync_gallery(
         encoding="utf-8",
         newline="\n",
     )
-    lines = [
-        "# Origin 2024b 实机生成并复核的图形示例",
-        "",
-        f"我从 {len(records)} 个保留验证资产中精选了 {display_case_count} 个案例放在本页，",
-        "让第一次接触 EditaPlot 的读者可以先按科研问题和图形类型判断方向，再用自己的数据定制。",
-        "同一路线的历史验证图不会重复占版面；热力图目前只展示真实 30×30 高密度版本。",
-        "",
-        "以下图片均使用本机 Origin/OriginPro 2024b（10.15）生成，并已完成",
-        "OPJU/PNG/PDF/TIF、对象反读和人工视觉检查。",
-        "全部展示数据均为项目生成的合成教学数据，不代表测量、材料性能或临床结论。",
-        "GitHub 源码仓库只保留脱敏 PNG；可编辑项目和其他格式不直接写入源码历史。",
-        "",
-        "## 第一次选图，可以先看这张表",
-        "",
-        "| 你想回答的问题 | 优先考虑 | 最少数据结构 |",
-        "|---|---|---|",
-        "| 比较多条光谱或随条件变化的曲线 | XPS/XRD/PL/UV-Vis/FTIR/NMR 等谱线 | 共用 X + 一列或多列 Y |",
-        "| 比较组间水平并展示不确定性 | 柱状图、折线误差图或森林图 | 类别/X + 数值 + 明确的 SD/SEM/CI |",
-        "| 展示原始分布和离群形态 | 原始点、箱线、小提琴或 Raincloud | 组别 + 每个原始观测值 |",
-        "| 展示规则矩阵 | 热力图或混淆矩阵 | 行标签 + 多列数值矩阵 |",
-        "| 展示正权重流量或组成传递 | 桑基图 | Source + Target + Value |",
-        "| 比较多个阶段的定向、正负和权重 | 环形有向加权网络 | Panel + Source + Target + Weight；Sign 可选 |",
-        "| 展示医学模型证据 | ROC/PR/校准/DCA/Bland-Altman 等 | 预先计算的坐标或统计量 |",
-        "",
-        '<div align="center">',
-    ]
-    for record in records:
-        if not record["display_in_gallery"]:
-            continue
-        lines.append(
-            f'<img src="../assets/gallery/{record["id"]}.png" alt="{record["title_zh"]}" width="31%" />'
-        )
-    lines.extend(["</div>", ""])
-    docs_path = root / "docs" / "gallery.md"
-    docs_path.parent.mkdir(parents=True, exist_ok=True)
-    docs_path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    english_lines = [
-        "# Origin 2024b figures generated and reviewed on a live installation",
-        "",
-        f"I selected {display_case_count} public examples from {len(records)} retained verification assets.",
-        "Use the question and minimum-table guide below to choose a direction before adapting a route",
-        "to your own data. Historical verification images do not occupy duplicate gallery slots;",
-        "the heatmap section displays only the live Origin-rendered 30×30 dense case.",
-        "",
-        "Every displayed image was generated with Origin/OriginPro 2024b (10.15) and passed",
-        "OPJU/PNG/PDF/TIF generation, object readback, and human visual review. All examples use",
-        "project-generated synthetic teaching data and make no measurement, material-performance,",
-        "or clinical claim. The public source tree retains only sanitized PNGs.",
-        "",
-        "## A quick first-choice guide",
-        "",
-        "| Question | Start with | Minimum table |",
-        "|---|---|---|",
-        "| Compare spectra or condition-dependent curves | "
-        "XPS/XRD/PL/UV-Vis/FTIR/NMR spectral routes | shared X + one or more Y columns |",
-        "| Compare group levels with uncertainty | bar, line-error, or forest | "
-        "category/X + value + explicit SD/SEM/CI |",
-        "| Show raw distributions and outlier shape | raw points, box, violin, or Raincloud | "
-        "group + every raw observation |",
-        "| Show a regular numeric matrix | heatmap or confusion matrix | "
-        "row labels + numeric matrix columns |",
-        "| Show positive flow or composition transfer | Sankey | Source + Target + Value |",
-        "| Compare directed, signed, weighted relations across panels | circular network | "
-        "Panel + Source + Target + Weight; optional Sign |",
-        "| Present medical-model evidence | ROC/PR/calibration/DCA/Bland-Altman | "
-        "precomputed coordinates or statistics |",
-        "",
-        '<div align="center">',
-    ]
-    for record in records:
-        if not record["display_in_gallery"]:
-            continue
-        english_lines.append(
-            f'<img src="../assets/gallery/{record["id"]}.png" alt="{record["title_en"]}" width="31%" />'
-        )
-    english_lines.extend(["</div>", ""])
-    (root / "docs" / "gallery.en.md").write_text(
-        "\n".join(english_lines),
-        encoding="utf-8",
-        newline="\n",
-    )
+    write_pages(root, records, curated=registered_titles is None)
     return records
+
+
+def refresh_pages(root: Path = ROOT) -> None:
+    """Refresh navigation without importing private renders or approving new assets."""
+    path = root / "assets/gallery/gallery-manifest.json"
+    manifest = _load_json(path, label="public gallery manifest")
+    records = manifest["cases"]
+    registry = _registered_case_metadata()
+    if {r["id"] for r in records} != set(registry) or len(records) != len(registry):
+        raise ValueError("Registry and gallery inventory differ. Sync reviewed cases first.")
+    for record in records:
+        case_id = record["id"]
+        if registry[case_id]["display_in_gallery"] != record["display_in_gallery"]:
+            raise ValueError(f"Visibility changed for {case_id}. Sync reviewed cases first.")
+        if sha256(path.parent / f"{case_id}.png") != record["sha256"]:
+            raise ValueError(f"Gallery image changed: {case_id}")
+    enrich(records, registry, root)
+    write_pages(root, records)
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8", newline="\n")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", action="append", default=[])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--only", action="append", default=[])
+    mode.add_argument("--pages-only", action="store_true", help="Refresh guides using reviewed images")
     args = parser.parse_args()
-    sync_gallery(selected_ids=args.only)
+    if args.pages_only:
+        refresh_pages()
+    else:
+        sync_gallery(selected_ids=args.only)
     return 0
 
 

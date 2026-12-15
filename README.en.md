@@ -22,34 +22,42 @@ EditaPlot is a **Codex Skill, not a standalone plotting application**. You can c
 
 ## See the results
 
+<!-- gallery:start -->
+
+Four views from **45 templates**. Open an image to zoom in or inspect its table below.
+
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/xps-fit.png"><img src="assets/gallery/xps-fit.png" width="420" alt="Native Origin XPS observations and supplied fitted components, synthetic teaching data"></a><br>
-      <strong>XPS observations and supplied components</strong><br>
-      <sub>Display available backgrounds, envelopes and components without inventing missing peaks.</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/xps-fit.png"><img src="assets/gallery/xps-fit.png" width="420" alt="XPS with supplied fit components"></a><br>
+      <strong>XPS with supplied fit components</strong>
+      <br><a href="examples/gallery/xps_fit.csv">Sample CSV</a> · <a href="runtime/templates/xps/data_template.csv">Input template</a>
     </td>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/medical-grouped-box.png"><img src="assets/gallery/medical-grouped-box.png" width="420" alt="Native Origin grouped boxes and raw observations, synthetic teaching data"></a><br>
-      <strong>Grouped boxes and raw observations</strong><br>
-      <sub>Show each observation alongside the group distribution.</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/shap-dashboard-blue-red.png"><img src="assets/gallery/shap-dashboard-blue-red.png" width="420" alt="SHAP importance, groups and beeswarm"></a><br>
+      <strong>SHAP importance, groups and beeswarm</strong>
+      <br><a href="examples/gallery/shap_dashboard.csv">Sample CSV</a> · <a href="runtime/templates/shap_dashboard/data_template.csv">Input template</a>
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/shap-dashboard-blue-red.png"><img src="assets/gallery/shap-dashboard-blue-red.png" width="420" alt="Native Origin SHAP dashboard using synthetic teaching data"></a><br>
-      <strong>SHAP importance, contribution, and beeswarm</strong><br>
-      <sub>Use upstream per-sample SHAP values; the plotting layer does not train a model.</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/medical-raincloud.png"><img src="assets/gallery/medical-raincloud.png" width="420" alt="Raincloud with raw observations"></a><br>
+      <strong>Raincloud with raw observations</strong>
+      <br><a href="examples/gallery/medical_raincloud.csv">Sample CSV</a> · <a href="runtime/templates/raincloud/data_template.csv">Input template</a>
     </td>
-    <td width="50%" align="center" valign="top">
-      <a href="assets/gallery/heatmap-dense-30x30.png"><img src="assets/gallery/heatmap-dense-30x30.png" width="420" alt="Native Origin 30 by 30 dense heatmap with a detached scale and 900 synthetic source values"></a><br>
-      <strong>30 × 30 dense heatmap</strong><br>
-      <sub>Keep all 900 source values and row/column order, without interpolation or automatic clustering.</sub>
+    <td width="50%" align="center" valign="bottom">
+      <a href="assets/gallery/circular-network.png"><img src="assets/gallery/circular-network.png" width="420" alt="Directed networks across stages"></a><br>
+      <strong>Directed networks across stages</strong>
+      <br><a href="examples/gallery/circular_network.csv">Sample CSV</a> · <a href="runtime/templates/circular_network/data_template.csv">Input template</a>
     </td>
   </tr>
 </table>
 
-All examples use **synthetic teaching data and real Origin output**. They are not experimental or clinical findings. Click an image for the full-resolution file.
+Rendered in **Origin** using synthetic teaching data. No experimental or clinical claims.
+
+[Spectra and thermal analysis](docs/gallery.en.md#spectra) · [Fluorescence and signals](docs/gallery.en.md#signals) · [Distributions and uncertainty](docs/gallery.en.md#groups) · [Model evaluation and interpretation](docs/gallery.en.md#models) · [Composition and flow](docs/gallery.en.md#flows) · [Relationships, matrices and trends](docs/gallery.en.md#patterns) · [Electrochemistry and 3D curves](docs/gallery.en.md#electrochem)
+
+<!-- gallery:end -->
 
 **[Explore all 45 plotting routes →](docs/gallery.en.md)**　[Fluorescence and EEG signals](docs/research_signals.md)　[中文图库](docs/gallery.md)
 
@@ -167,6 +175,10 @@ Do not copy the reference's data, conclusions, sample names, or watermark.
 ~~~
 
 ## Choose by your data
+
+You can browse before sharing any data. Ask Codex “Use EditaPlot to compare two ways to show group differences. Link each figure, sample CSV and input template.” Replace prefilled rows and check units and signs.
+
+After setup, run `.\editaplot.cmd gallery --query "heatmap"` from the repository to search without starting Origin.
 
 I currently maintain **45 public plotting routes**. One route can accommodate different series counts, headers, and supported display modes.
 

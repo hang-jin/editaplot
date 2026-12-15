@@ -19,6 +19,7 @@ from editaplot_core import (
     build_worker_command,
     catalog,
     doctor,
+    gallery,
     inspect_data,
     inspect_reference,
     load_json,
@@ -60,6 +61,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     catalog_parser = subparsers.add_parser("catalog", help="List verified public Origin routes")
     _engine_option(catalog_parser)
+
+    gallery_parser = subparsers.add_parser("gallery", help="Browse local teaching examples without Origin")
+    gallery_parser.add_argument("--query", default="", help="Search bilingual titles, IDs and groups")
+    gallery_parser.add_argument("--template-id", help="Match a template ID exactly, e.g. xps")
+    gallery_parser.add_argument("--group", help="Match a gallery group ID, e.g. spectra")
+    _engine_option(gallery_parser)
 
     palettes_parser = subparsers.add_parser("palettes", help="List Chinese-first scientific palettes")
     palettes_parser.add_argument("--all", action="store_true", help="Include advanced palettes")
@@ -400,6 +407,15 @@ def main(argv: list[str] | None = None) -> int:
             _emit(repair_environment(engine_home=args.engine_home))
         elif args.command == "catalog":
             _emit(catalog(engine_home=args.engine_home))
+        elif args.command == "gallery":
+            _emit(
+                gallery(
+                    engine_home=args.engine_home,
+                    query=args.query,
+                    template_id=args.template_id,
+                    group=args.group,
+                )
+            )
         elif args.command == "palettes":
             _emit(
                 palette_catalog(

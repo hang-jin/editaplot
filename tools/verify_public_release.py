@@ -527,6 +527,29 @@ class ReleaseAudit:
                 f"Public release must expose exactly {expected_route_count} implemented routes.",
                 "runtime/templates",
             )
+        visible = [r for r in records.values() if r.get("display_in_gallery") is True]
+        routes = [str(r.get("template_id")) for r in visible]
+        if sorted(routes) != sorted(public_route_ids):
+            self.fail(
+                "gallery_route_coverage",
+                "Each public template needs exactly one displayed example.",
+                str(spec["manifest"]),
+            )
+        if len({str(r.get("sha256")) for r in visible}) != len(visible):
+            self.fail("gallery_image_duplicate", "Repeated visible image content.", str(spec["manifest"]))
+        for record in visible:
+            sample = str(record.get("data_file"))
+            template = str(record.get("template_id"))
+            if (
+                not re.fullmatch(r"[A-Za-z0-9_-]+\.csv", sample)
+                or f"examples/gallery/{sample}" not in self.tracked_modes
+                or f"runtime/templates/{template}/data_template.csv" not in self.tracked_modes
+            ):
+                self.fail(
+                    "gallery_table_missing",
+                    f"Missing tracked input template or sample for {template}.",
+                    str(spec["manifest"]),
+                )
         actual = {path.stem: path for path in directory.glob("*.png") if path.is_file()}
         if set(records) != set(actual):
             missing = sorted(set(records) - set(actual))
