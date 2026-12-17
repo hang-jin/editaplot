@@ -80,6 +80,8 @@ def test_asset_kind_mapping_is_independent_and_fail_closed() -> None:
         "verified_origin_export_from_synthetic_fixture"
     )
     assert _expected_asset_kind("assets/support/wechat-tip.png") == ("author_provided_support_payment_qr")
+    assert _expected_asset_kind("assets/support/alipay-tip.png") == "author_provided_support_payment_qr"
+    assert _expected_asset_kind("assets/support/other-tip.png") is None
     assert _expected_asset_kind("patient-data/scan.png") is None
 
 
@@ -116,6 +118,13 @@ def test_public_readmes_end_with_optional_support_section() -> None:
     assert "Tips are entirely optional" in english
     assert "do not unlock features" in english
     assert asset in english
+    for page in (chinese, english):
+        panel = page.rsplit("<details>", 1)[1].split("</details>", 1)[0]
+        row = next(row for row in panel.split("<tr>") if "<img " in row).split("</tr>", 1)[0]
+        for provider in ("wechat", "alipay"):
+            path = f"assets/support/{provider}-tip.png"
+            assert row.count(f'href="{path}"') == row.count(f'src="{path}"') == 1
+        assert row.index("wechat-tip.png") < row.index("alipay-tip.png")
 
 
 def test_gallery_inventory_and_display_selection_are_separate() -> None:

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Callable
-from contextlib import suppress
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -29,6 +29,7 @@ from .template_capabilities import (
 )
 from .verify_utils import (
     require_nonempty,
+    resolve_axis_titles,
     verify_page_and_layer,
     verify_plot_color,
     verify_plot_line_widths,
@@ -212,6 +213,9 @@ def _mark_failed(
         "status": "failed",
         "error_code": str(getattr(error, "code", "origin_smoke_failed")),
     }
+    check = structured_error_diagnostics(error).get("style_check")
+    if stage == "style_graph" and check:
+        stages[stage]["style_check"] = check
 
 
 def _safe_identifier(value: Any, fallback: str) -> str:
@@ -279,10 +283,13 @@ def _stable_stage_error(stage: str, cause: Exception) -> Exception:
             stage=stage,
         )
     if stage == "style_graph":
+        diagnostics = structured_error_diagnostics(cause)
+        check = diagnostics.get("style_check")
+        message = "Origin smoke graph styling failed"
+        if check:
+            message = f"Origin smoke failed during {check}"
         return OriginDrawError(
-            "Origin smoke graph styling failed",
-            code="origin_smoke_style_graph_failed",
-            stage=stage,
+            message, code="origin_smoke_style_graph_failed", stage=stage, diagnostics=diagnostics
         )
     if stage == "cleanup":
         return OriginEnvironmentError(
@@ -437,15 +444,12 @@ def _capability_probe_from_stages(
     )
     failure_capability = {
         "create_graph": OriginCapability.CORE_2D,
-        "style_graph": OriginCapability.TEXT_READBACK,
         "save_project": OriginCapability.EDITABLE_OPJU,
         "readback": OriginCapability.AXIS_READBACK,
     }.get(failed_stage)
-    if (
-        failed_stage == "style_graph"
-        and stages["style_graph"].get("error_code") == "origin_page_geometry_mismatch"
-    ):
-        failure_capability = None  # Geometry failure is not evidence that text readback failed.
+    # A failed write, layout check or plot readback says nothing about text support.
+    if failed_stage == "style_graph" and stages["style_graph"].get("style_check") in _TEXT_CHECKS:
+        failure_capability = OriginCapability.TEXT_READBACK
     if failure_capability is not None and failure_capability not in available:
         unavailable.add(failure_capability)
     return CapabilityProbeResult(
@@ -465,15 +469,31 @@ def _read_axis(axis: Any) -> dict[str, Any]:
     }
 
 
+_TEXT_CHECKS = frozenset({"title_text_readback", "title_size_readback", "title_font_readback"})
+
+
+@contextmanager
+def _style_check(name: str) -> Iterator[None]:
+    """Keep a stable, allowlisted substep without exposing a COM error or document text."""
+    try:
+        yield
+    except (OriginGeometryError, OriginEnvironmentError):
+        raise
+    except Exception as exc:
+        raise OriginDrawError(
+            "Origin smoke graph styling failed", code="origin_smoke_style_graph_failed",
+            stage="style_graph", diagnostics={"style_check": name},
+        ) from exc
+
+
 def _position_smoke_titles(
-    op: Any,
     labels: dict[str, Any],
     geometry: dict[str, Any],
-) -> tuple[float, float]:
+) -> None:
     """Place the two axis titles inside the physical page, independent of templates."""
 
-    page_width = float(op.lt_float("page.width"))
-    page_height = float(op.lt_float("page.height"))
+    page_width = float(geometry["page_width_dots"])
+    page_height = float(geometry["page_height_dots"])
     layer_left = float(geometry["left_percent"])
     layer_top = float(geometry["top_percent"])
     layer_width = float(geometry["width_percent"])
@@ -512,17 +532,9 @@ def _position_smoke_titles(
         "top",
         min(max(y_top, padding_y), page_height - y_height - padding_y),
     )
-    return page_width, page_height
 
 
-def _style_smoke_graph(
-    op: Any,
-    graph: Any,
-    layer: Any,
-    plot: Any,
-) -> dict[str, Any]:
-    """Make the smoke image deterministic despite user template defaults."""
-
+def _setup_smoke_page(op: Any, graph: Any, layer: Any) -> int:
     graph.activate()
     if not graph.obj.LT_execute("page.updatetoprinter=0;page.kar=0;doc -uw;"):
         raise RuntimeError("page setup failed")
@@ -537,7 +549,10 @@ def _style_smoke_graph(
     layer.set_float("height", SMOKE_STYLE.layer_height_percent)
     layer.set_int("fixed", SMOKE_STYLE.layer_fixed)
     layer.set_float("factor", SMOKE_STYLE.layer_factor)
+    return expected_background
 
+
+def _setup_smoke_axes(op: Any, layer: Any) -> int:
     font_code = int(round(float(op.lt_float(f"font({SMOKE_STYLE.font_family})"))))
     for axis_name in ("x", "y"):
         layer.set_int(f"{axis_name}.showGrids", 0)
@@ -583,31 +598,25 @@ def _style_smoke_graph(
     layer.set_int("y.label.show", 1)
     layer.axis("x").set_limits(0.0, 3.0, 1.0)
     layer.axis("y").set_limits(0.0, 10.0, 2.0)
-    if not layer.obj.LT_execute(
+    # Some bridges return False for successful property assignments. Confirm
+    # every font, colour and size on the updated layer below.
+    layer.obj.LT_execute(
         f"layer.x.label.font=font({SMOKE_STYLE.font_family});"
         f"layer.x.label.color=color(black);"
         f"layer.x.label.pt={SMOKE_STYLE.tick_label_size_pt};"
         f"layer.y.label.font=font({SMOKE_STYLE.font_family});"
         f"layer.y.label.color=color(black);"
         f"layer.y.label.pt={SMOKE_STYLE.tick_label_size_pt};"
-    ):
-        raise RuntimeError("axis font setup failed")
+    )
+    return font_code
 
-    layer.axis("x").title = "Independent variable"
-    layer.axis("y").title = "Response"
-    layer.axis("x2").title = ""
-    layer.axis("y2").title = ""
-    labels = {
-        "x_title": layer.label("xb"),
-        "y_title": layer.label("yl"),
-    }
-    for name, text in (
-        ("x_title", "Independent variable"),
-        ("y_title", "Response"),
-    ):
+
+_TITLE_TEXT = {"x_title": "Independent variable", "y_title": "Response"}
+
+
+def _write_smoke_titles(layer: Any, labels: dict[str, Any], font_code: int) -> None:
+    for name, text in _TITLE_TEXT.items():
         label = labels[name]
-        if label is None:
-            raise RuntimeError(f"{name} is missing")
         label.text = rf"\b({text})"
         label.set_int("show", 1)
         label.set_int("attach", 1)
@@ -619,128 +628,109 @@ def _style_smoke_graph(
     # even when the properties are applied.  The readback gates below are the
     # source of truth.
     layer.obj.LT_execute(
+        "xb.show=1;xb.attach=1;yl.show=1;yl.attach=1;"
         f"xb.font=font({SMOKE_STYLE.font_family});xb.bold=1;"
         f"xb.color=color(black);xb.fsize={SMOKE_STYLE.axis_title_size_pt};"
         f"yl.font=font({SMOKE_STYLE.font_family});yl.bold=1;"
         f"yl.color=color(black);yl.fsize={SMOKE_STYLE.axis_title_size_pt};"
     )
 
-    legend_present_before = False
-    for legend_name in ("legend", "Legend"):
-        legend = None
-        with suppress(Exception):
-            legend = layer.label(legend_name)
-        if legend is not None:
-            legend.remove()
-            legend_present_before = True
 
-    line_color = "#245B9A"
-    plot.color = line_color
-    plot.set_cmd(
-        f"-c color({line_color})",
-        f"-w {pt_to_origin_width_units(SMOKE_STYLE.plot_line_width_pt)}",
-        "-d 0",
-    )
-    if not graph.obj.LT_execute("doc -uw;"):
-        raise RuntimeError("graph update failed")
-    page_state = verify_page_and_layer(
-        graph,
-        layer,
-        origin=op,
-        style=SMOKE_STYLE,
-    )
-    page_width, page_height = _position_smoke_titles(op, labels, page_state)
-    if not graph.obj.LT_execute("doc -uw;"):
-        raise RuntimeError("title position update failed")
-    for legend_name in ("legend", "Legend"):
-        remaining = None
-        with suppress(Exception):
-            remaining = layer.label(legend_name)
-        if remaining is not None:
-            raise RuntimeError("inherited legend was not removed")
-
-    page_state = verify_page_and_layer(
-        graph,
-        layer,
-        origin=op,
-        style=SMOKE_STYLE,
-    )
-    text_sizes = verify_text_sizes(
-        labels,
-        {
-            "x_title": SMOKE_STYLE.axis_title_size_pt,
-            "y_title": SMOKE_STYLE.axis_title_size_pt,
-        },
-    )
-    text_fonts = verify_text_fonts(
-        op,
-        labels,
-        SMOKE_STYLE.font_family,
-    )
-    title_objects: dict[str, dict[str, Any]] = {}
-    for name, expected_text in (
-        ("x_title", r"\b(Independent variable)"),
-        ("y_title", r"\b(Response)"),
-    ):
-        label = labels[name]
-        state = {
-            "text": str(label.text),
-            "show": int(label.get_int("show")),
-            "attach": int(label.get_int("attach")),
-            "color": int(label.get_int("color")),
-        }
-        if (
-            state["text"] != expected_text
-            or state["show"] != 1
-            or state["attach"] != 1
-            or state["color"] != 1
-        ):
-            raise RuntimeError(f"{name} visibility readback failed")
-        title_objects[name] = state
-    plot_width = verify_plot_line_widths(
-        op,
-        {"smoke_line": plot},
-        SMOKE_STYLE.plot_line_width_pt,
-    )
-    plot_color = verify_plot_color(
-        op,
-        plot,
-        line_color,
-        variable_name="__osc_smoke_color",
-    )
-    if not plot.layer.LT_execute(
-        f"{{range __osc_smoke_plot={plot.lt_range()};"
-        "get __osc_smoke_plot -d __osc_smoke_line_style;}"
-    ):
-        raise RuntimeError("line-style readback failed")
-    line_style = float(op.lt_float("__osc_smoke_line_style"))
-    if abs(line_style) > 0.05:
-        raise RuntimeError("smoke line is not solid")
-    background = int(graph.get_int("background"))
-    # Origin 10.15 canonicalizes explicit white to the page-default code 0.
-    if background not in {0, expected_background}:
-        raise RuntimeError(
-            "graph background readback failed"
+def _read_smoke_titles(
+    op: Any, labels: dict[str, Any], page_width: float, page_height: float,
+) -> dict[str, Any]:
+    with _style_check("title_size_readback"):
+        text_sizes = verify_text_sizes(
+            labels,
+            {
+                "x_title": SMOKE_STYLE.axis_title_size_pt,
+                "y_title": SMOKE_STYLE.axis_title_size_pt,
+            },
         )
-
-    title_geometry: dict[str, float] = {
-        "page.width": page_width,
-        "page.height": page_height,
+    with _style_check("title_font_readback"):
+        text_fonts = verify_text_fonts(
+            op,
+            labels,
+            SMOKE_STYLE.font_family,
+        )
+    title_objects: dict[str, dict[str, Any]] = {}
+    for name, expected in _TITLE_TEXT.items():
+        label = labels[name]
+        with _style_check("title_text_readback"):
+            text = str(label.text)
+            if text != rf"\b({expected})":
+                raise RuntimeError("Unexpected title text")
+        with _style_check("title_visibility"):
+            state = {key: int(label.get_int(key)) for key in ("show", "attach", "color")}
+            if any(value != 1 for value in state.values()):
+                raise RuntimeError("Axis title visibility or attachment changed")
+            title_objects[name] = {"text": text, **state}
+    with _style_check("title_bounds"):
+        title_geometry: dict[str, float] = {
+            "page.width": page_width,
+            "page.height": page_height,
+        }
+        for name, label in labels.items():
+            title_geometry[f"{name}.attach"] = float(title_objects[name]["attach"])
+            for prop in ("left", "top", "width", "height"):
+                title_geometry[f"{name}.{prop}"] = float(label.get_float(prop))
+            left = title_geometry[f"{name}.left"]
+            top = title_geometry[f"{name}.top"]
+            right = left + title_geometry[f"{name}.width"]
+            bottom = top + title_geometry[f"{name}.height"]
+            if (
+                not all(math.isfinite(v) for v in (left, top, right, bottom, page_width, page_height))
+                or not 0 <= left < right <= page_width
+                or not 0 <= top < bottom <= page_height
+            ):
+                raise RuntimeError(f"{name} is clipped")
+    return {
+        "title_sizes": text_sizes,
+        "title_fonts": text_fonts,
+        "title_objects": title_objects,
+        "title_geometry": title_geometry,
     }
-    for name, label in labels.items():
-        attachment = int(label.get_int("attach"))
-        title_geometry[f"{name}.attach"] = float(attachment)
-        if attachment != 1:
-            raise RuntimeError(f"{name} is not attached to the page")
-        for prop in ("left", "top", "width", "height"):
-            title_geometry[f"{name}.{prop}"] = float(label.get_float(prop))
-        left = title_geometry[f"{name}.left"]
-        top = title_geometry[f"{name}.top"]
-        right = left + title_geometry[f"{name}.width"]
-        bottom = top + title_geometry[f"{name}.height"]
-        if left < 0 or top < 0 or right > page_width or bottom > page_height:
-            raise RuntimeError(f"{name} is clipped")
 
+
+def _style_and_verify_titles(
+    op: Any, graph: Any, layer: Any, font_code: int, page_state: dict[str, Any],
+) -> dict[str, Any]:
+    # Updates can rebuild XB/YL or normalize their attachment. Fetch live
+    # objects after each refresh. One local reapplication is allowed, never a
+    # new session or a pass based only on a successful setter.
+    with _style_check("title_setup"):
+        layer.axis("x").title = _TITLE_TEXT["x_title"]
+        layer.axis("y").title = _TITLE_TEXT["y_title"]
+        layer.axis("x2").title = ""
+        layer.axis("y2").title = ""
+    for attempt in range(2):
+        with _style_check("title_setup"):
+            labels = resolve_axis_titles(layer)
+            _write_smoke_titles(layer, labels, font_code)
+        with _style_check("title_position"):
+            _position_smoke_titles(labels, page_state)
+        with _style_check("graph_refresh"):
+            if not graph.obj.LT_execute("doc -uw;"):
+                raise RuntimeError("Title position update failed")
+        with _style_check("page_layer_readback"):
+            page_state = verify_page_and_layer(graph, layer, origin=op, style=SMOKE_STYLE)
+        with _style_check("title_setup"):
+            labels = resolve_axis_titles(layer)
+        try:
+            verified = _read_smoke_titles(
+                op, labels, page_state["page_width_dots"], page_state["page_height_dots"]
+            )
+        except OriginDrawError as exc:
+            if attempt or structured_error_diagnostics(exc).get("style_check") not in (
+                _TEXT_CHECKS | {"title_visibility", "title_bounds"}
+            ):
+                raise
+            continue
+        return {**verified, "title_reapplied": bool(attempt), "page_layer": page_state}
+    raise RuntimeError("Origin axis title verification incomplete")
+
+
+def _read_smoke_axes(layer: Any, font_code: int) -> dict[str, float | int]:
     axis_style: dict[str, float | int] = {"font_code_expected": font_code}
     for axis_name in ("x", "y"):
         axis_style[f"{axis_name}.label.font"] = int(
@@ -761,6 +751,11 @@ def _style_smoke_graph(
         axis_style[f"{axis_name}.thickness"] = float(
             layer.get_float(f"{axis_name}.thickness")
         )
+        axis_style[f"{axis_name}.label.color"] = int(layer.get_int(f"{axis_name}.label.color"))
+        if axis_style[f"{axis_name}.label.color"] != 1:
+            raise RuntimeError(f"{axis_name} label colour readback failed")
+        if not all(math.isfinite(value) for value in axis_style.values()):
+            raise RuntimeError("Non-finite axis style")
         if axis_style[f"{axis_name}.label.font"] != font_code:
             raise RuntimeError(f"{axis_name} font readback failed")
         if (
@@ -785,14 +780,84 @@ def _style_smoke_graph(
             > 0.05
         ):
             raise RuntimeError(f"{axis_name} frame readback failed")
+    return axis_style
+
+
+def _style_smoke_graph(
+    op: Any,
+    graph: Any,
+    layer: Any,
+    plot: Any,
+) -> dict[str, Any]:
+    """Make the smoke image deterministic despite user template defaults."""
+
+    with _style_check("page_setup"):
+        expected_background = _setup_smoke_page(op, graph, layer)
+    with _style_check("axis_setup"):
+        font_code = _setup_smoke_axes(op, layer)
+    with _style_check("legend_cleanup"):
+        legend_present_before = False
+        for legend_name in ("legend", "Legend"):
+            legend = None
+            with suppress(Exception):
+                legend = layer.label(legend_name)
+            if legend is not None:
+                legend.remove()
+                legend_present_before = True
+    with _style_check("plot_setup"):
+        line_color = "#245B9A"
+        plot.color = line_color
+        plot.set_cmd(
+            f"-c color({line_color})",
+            f"-w {pt_to_origin_width_units(SMOKE_STYLE.plot_line_width_pt)}",
+            "-d 0",
+        )
+    with _style_check("graph_refresh"):
+        if not graph.obj.LT_execute("doc -uw;"):
+            raise RuntimeError("graph update failed")
+    with _style_check("page_layer_readback"):
+        page_state = verify_page_and_layer(graph, layer, origin=op, style=SMOKE_STYLE)
+    title_state = _style_and_verify_titles(op, graph, layer, font_code, page_state)
+    with _style_check("legend_cleanup"):
+        for legend_name in ("legend", "Legend"):
+            remaining = None
+            with suppress(Exception):
+                remaining = layer.label(legend_name)
+            if remaining is not None:
+                raise RuntimeError("inherited legend was not removed")
+    with _style_check("plot_width_readback"):
+        plot_width = verify_plot_line_widths(
+            op,
+            {"smoke_line": plot},
+            SMOKE_STYLE.plot_line_width_pt,
+        )
+    with _style_check("plot_color_readback"):
+        plot_color = verify_plot_color(
+            op,
+            plot,
+            line_color,
+            variable_name="__osc_smoke_color",
+        )
+    with _style_check("plot_style_readback"):
+        if not plot.layer.LT_execute(
+            f"{{range __osc_smoke_plot={plot.lt_range()};"
+            "get __osc_smoke_plot -d __osc_smoke_line_style;}"
+        ):
+            raise RuntimeError("line-style readback failed")
+        line_style = float(op.lt_float("__osc_smoke_line_style"))
+        if not math.isfinite(line_style) or abs(line_style) > 0.05:
+            raise RuntimeError("smoke line is not solid")
+    with _style_check("background_readback"):
+        background = int(graph.get_int("background"))
+        # Origin 10.15 canonicalizes explicit white to the page-default code 0.
+        if background not in {0, expected_background}:
+            raise RuntimeError("graph background readback failed")
+    with _style_check("axis_readback"):
+        axis_style = _read_smoke_axes(layer, font_code)
     return {
         "style_profile": SMOKE_STYLE.to_dict(),
-        "page_layer": page_state,
         "axis_style": axis_style,
-        "title_sizes": text_sizes,
-        "title_fonts": text_fonts,
-        "title_objects": title_objects,
-        "title_geometry": title_geometry,
+        **title_state,
         "plot_width": plot_width,
         "plot_color": plot_color,
         "line_style": line_style,

@@ -3,7 +3,7 @@
   "release_policy": "synthetic teaching data and original/generated assets only",
   "inventory_generator": {
     "path": "tools/build_asset_provenance.py",
-    "sha256": "ca955f210ab5de62e4330483748eb60e0b3b89cfa981cd0ac66ec0d5b1efbffa"
+    "sha256": "663b576ff36a1e911579eee2a77feb0b29bbff4246c371f484e73d01585f69e8"
   },
   "gallery_fixture_generator": {
     "path": "tools/generate_showcase_data.py",
@@ -15,11 +15,11 @@
   },
   "human_review": {
     "decision": "approved_for_public_source_release",
-    "reviewed_on": "2026-12-15",
-    "asset_set_sha256": "29cddac7d8f7043719d462cf71c786dd42ad9902933a9489fed38dfc512d3de1",
+    "reviewed_on": "2026-12-17",
+    "asset_set_sha256": "22d22078bde64199ced50ebb58536a8f2a2c8de7547db9d9b3705f7d7dff1bac",
     "scope": "all listed CSV and PNG assets; synthetic/generated status, PHI, labels, metadata, payment-identifier intent, and redistribution boundary"
   },
-  "asset_count": 251,
+  "asset_count": 252,
   "assets": [
     {
       "path": "assets/gallery/bar-error-groups.png",
@@ -1207,6 +1207,17 @@
       "sha256": "e4d069f3c3ceb2692d4de37a591863c8744b32bb7081432a63a28628d9264ea4",
       "synthetic_or_generated": true,
       "contains_phi": false,
+      "png_text": {}
+    },
+    {
+      "path": "assets/support/alipay-tip.png",
+      "kind": "author_provided_support_payment_qr",
+      "size_bytes": 345149,
+      "sha256": "dae1cf7d5e458a09b351eb0397ee0df11c12d89a756e1b908ab296ab6e01f432",
+      "synthetic_or_generated": true,
+      "contains_phi": false,
+      "public_release_basis": "author_explicitly_approved_support_destination",
+      "contains_payment_identifier": true,
       "png_text": {}
     },
     {

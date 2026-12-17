@@ -163,6 +163,27 @@ def require_nonempty(path: str | Path) -> None:
         raise RuntimeError(f"Required output was not generated: {candidate.name}")
 
 
+def resolve_axis_titles(layer: Any, *, right: bool = False) -> dict[str, Any]:
+    """Resolve live native titles together, even when a refresh replaces all handles."""
+    names = {"x_title": "xb", "y_title": "yl"}
+    if right:
+        names["y2_title"] = "yr"
+    for attempt in range(2):
+        if attempt and not layer.obj.LT_execute("doc -uw;"):
+            raise RuntimeError("Origin axis title refresh failed")
+        labels = {}
+        for key, name in names.items():
+            label = layer.label(name)
+            if label is None:
+                label = layer.label(name.upper())
+            if label is None:
+                break
+            labels[key] = label
+        else:
+            return labels
+    raise RuntimeError("Origin did not create all required axis titles")
+
+
 def verify_text_sizes(
     labels: Mapping[str, Any],
     expected_points: Mapping[str, float],
@@ -177,7 +198,7 @@ def verify_text_sizes(
             raise RuntimeError(f"Origin text verification failed: missing {name}")
         actual = float(label.get_float("fsize"))
         state[f"{name}.fsize"] = actual
-        if abs(actual - float(expected)) > tolerance:
+        if not math.isfinite(actual) or abs(actual - float(expected)) > tolerance:
             raise RuntimeError(
                 f"Origin text verification failed: {name}.fsize={actual:g}, expected {expected:g}"
             )

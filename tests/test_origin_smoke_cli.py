@@ -16,6 +16,7 @@ for candidate in (SCRIPTS, RUNTIME_SRC):
 
 import editaplot_core as core  # noqa: E402
 from origin_sciplot.origin_backend.safe_errors import (  # noqa: E402
+    OriginDrawError,
     OriginEnvironmentError,
     WorkerExitCode,
 )
@@ -180,3 +181,22 @@ def test_smoke_queue_wait_progress_is_concise(
             "正在等待另一项 Origin 任务结束；已等待 61 秒。",
         )
     ]
+
+
+def test_smoke_worker_exposes_only_safe_style_diagnostics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    def fail(*_args: object, **_kwargs: object) -> None:
+        raise OriginDrawError(
+            "Origin smoke graph styling failed",
+            stage="style_graph",
+            code="origin_smoke_style_graph_failed",
+            diagnostics={"style_check": "title_size_readback", "private_text": "private title"},
+        )
+
+    monkeypatch.setattr(origin_smoke_worker, "run_origin_smoke", fail)
+    code = origin_smoke_worker.main(["--output-dir", str(tmp_path)])
+    output = capsys.readouterr().out
+    assert code == WorkerExitCode.ORIGIN_DRAW
+    assert json.loads(output.splitlines()[-1])["diagnostics"] == {"style_check": "title_size_readback"}
+    assert "private title" not in output

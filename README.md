@@ -260,9 +260,17 @@ XPS、GSAS、SHAP、寿命或带隙等有专门的科学边界。绘图层不会
 赞赏完全自愿，不会解锁任何额外功能，不改变问题处理顺序或 Apache-2.0 权利。不赞赏也没关系，分享项目和一条有用的反馈同样帮得上忙。
 
 <details>
-<summary>微信赞赏码</summary>
+<summary>微信与支付宝赞赏码</summary>
 
-<p align="center"><a href="assets/support/wechat-tip.png"><img src="assets/support/wechat-tip.png" width="280" alt="作者提供的微信赞赏码"></a></p>
+<div align="center">
+<table>
+  <tr><th align="center">微信支付</th><th align="center">支付宝</th></tr>
+  <tr>
+    <td align="center"><a href="assets/support/wechat-tip.png"><img src="assets/support/wechat-tip.png" width="280" alt="作者提供的微信赞赏码"></a></td>
+    <td align="center"><a href="assets/support/alipay-tip.png"><img src="assets/support/alipay-tip.png" width="254" alt="作者提供的支付宝收款码"></a></td>
+  </tr>
+</table>
+</div>
 
 请勿在付款备注中填写实验数据、病历、账号等敏感信息。
 

@@ -37,6 +37,7 @@ from .verify_utils import (
     apply_column_style,
     read_layer_geometry_percent,
     require_nonempty,
+    resolve_axis_titles,
     verify_column_border_widths,
     verify_column_colors,
     verify_page_and_layer,
@@ -657,12 +658,7 @@ def _set_axis_titles(
     layer.axis("y").title = spec.y_title
     layer.axis("x2").title = ""
     layer.axis("y2").title = spec.y2_title or ""
-    labels = {
-        "x_title": layer.label("xb"),
-        "y_title": layer.label("yl"),
-    }
-    if spec.y2_title:
-        labels["y2_title"] = layer.label("yr")
+    labels = resolve_axis_titles(layer, right=bool(spec.y2_title))
     for name, label in labels.items():
         _style_label(label, style.axis_title_size_pt)
         if label is not None:
@@ -690,9 +686,10 @@ def _set_axis_titles(
             f"yr.fsize={style.axis_title_size_pt};"
         )
     layer.obj.LT_execute("doc -uw;")
+    labels = resolve_axis_titles(layer, right=bool(spec.y2_title))
     _position_axis_titles_on_page(op, layer, labels)
     layer.obj.LT_execute("doc -uw;")
-    return labels
+    return resolve_axis_titles(layer, right=bool(spec.y2_title))
 
 
 def _position_axis_titles_on_page(
