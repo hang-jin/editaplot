@@ -469,15 +469,15 @@ def verify_page_and_layer(
     def read_page() -> dict[str, Any]:
         return read_page_geometry_cm(origin, graph)
 
-    def restore_contract() -> None:
+    def restore_contract(width_cm: float, height_cm: float) -> None:
         graph.activate()
         for name in ("resx", "resy"):
             if _finite_float(origin.lt_float(f"page.{name}"), f"page.{name}") <= 0:
                 raise RuntimeError(f"Origin page geometry requires positive page.{name}")
         if not graph.obj.LT_execute(
             "page.updatetoprinter=0;page.kar=0;"
-            f"page.width=({style.page_width_cm:.17g}/2.54)*page.resx;"
-            f"page.height=({style.page_height_cm:.17g}/2.54)*page.resy;doc -uw;"
+            f"page.width=({width_cm:.17g}/2.54)*page.resx;"
+            f"page.height=({height_cm:.17g}/2.54)*page.resy;doc -uw;"
         ):
             raise RuntimeError("Origin native page size assignment failed")
         layer.activate()
@@ -502,7 +502,9 @@ def verify_page_and_layer(
         )
 
     layer_values: dict[str, Any] = {}
-    for _attempt in range(3):
+    previous: dict[str, Any] = {}
+    offsets = {"width_cm": 0.0, "height_cm": 0.0}
+    for attempt in range(3):
         try:
             page_cm = read_page()
             layer_values = read_layer()
@@ -519,7 +521,19 @@ def verify_page_and_layer(
         )
         if page_ok and layer_ok:
             return {**page_cm, **layer_values}
-        restore_contract()
+        # Two native writes must have landed on the same physical dimensions.
+        # Use only the last existing attempt to compensate a small repeatable
+        # offset. Never calibrate from COM, an unstable DPI, or broken layer data.
+        if attempt == 2 and layer_ok and page_cm and previous and all(
+            page_cm[key] == previous[key]
+            for key in ("page_width_dots", "page_height_dots", "page_resx", "page_resy")
+        ):
+            for key, target in (("width_cm", style.page_width_cm), ("height_cm", style.page_height_cm)):
+                error = target - page_cm[key]
+                if PAGE_SIZE_TOLERANCE_CM < abs(error) <= min(0.10, 0.01 * target):
+                    offsets[key] = error
+        previous = page_cm
+        restore_contract(style.page_width_cm + offsets["width_cm"], style.page_height_cm + offsets["height_cm"])
 
     try:
         page_cm = read_page()
@@ -549,4 +563,6 @@ def verify_page_and_layer(
             raise RuntimeError(
                 f"Origin layer {key} verification failed: got {actual:.3f}, expected {value:.3f}"
             )
+    if any(offsets.values()):
+        page_cm["page_write_compensation_cm"] = offsets
     return {**page_cm, **layer_values}

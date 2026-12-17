@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-17 — Community compatibility fixes
+
+- Recheck multi-series legends after export and during offline verification. Reject clipped
+  legends and earlier multi-series reports missing physical bounds. Re-render those figures
+  to collect the missing evidence.
+- Read the Spectrum1 label properties before the title flag on reopened heatmaps. Restore
+  reset scale settings once before placing labels, then check the finished heatmap against
+  all 101 colors, its range, geometry and six editable labels.
+- Compensate a small repeatable native page-size bias on the last existing write attempt.
+  Keep the target dimensions and the original 0.03 cm acceptance tolerance.
+- Distinguish missing packages from load failures in the selected worker. Leave activation
+  pending when imports fail. Classify signed and unsigned decimal HRESULTs without printing
+  private exceptions or retrying after failed cleanup.
+- Make the uppercase AWS access key identifier rule case-sensitive while retaining the other
+  secret checks for every file.
+
 ## 2026-12-17 — Origin style checks and optional tips
 
 - Refresh editable axis-title handles together, including delayed or uppercase objects.

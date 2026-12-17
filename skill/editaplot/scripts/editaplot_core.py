@@ -4145,6 +4145,54 @@ def _font_readback_audit(report: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _series_legend_audit(report: dict[str, Any]) -> dict[str, Any]:
+    """Recheck the scientific renderer's recorded bounds, including older reports."""
+    series = report.get("origin_series_columns")
+    if series is None:
+        return {"ok": True, "required": False}
+    if not isinstance(series, list) or not all(isinstance(item, dict) for item in series):
+        return {"ok": False, "reason": "invalid_series"}
+    text = report.get("origin_text_state")
+    spec = report.get("plot_spec")
+    if not isinstance(text, dict) or not isinstance(spec, dict):
+        return {"ok": False, "reason": "missing_legend_context"}
+    entries = [item for item in series if not item.get("is_reference")]
+    required = spec.get("plot_kind") != "paired_trajectory" and (
+        len(entries) > 1 or any(item.get("error_column") for item in entries)
+    )
+    if not required and "legend.fsize" not in text and "legend.left" not in text:
+        return {"ok": True, "required": False}
+
+    def number(state: dict[str, Any], key: str) -> float:
+        value = state.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError
+        return float(value)
+
+    try:
+        width, height = (number(text, "page." + key) for key in ("width", "height"))
+        left, top, w, h = (number(text, "legend." + key) for key in ("left", "top", "width", "height"))
+        outside = text.get("legend.outside_data_field")
+        valid = (
+            isinstance(outside, bool) and width > 0 and height > 0
+            and number(text, "legend.attach") == 1 and number(text, "legend.showframe") == 0
+            and w > 0 and h > 0 and left >= 0 and top >= 0
+            and left + w <= width * 0.99 and top + h <= height * 0.97
+        )
+        profile = text.get("adaptive_profile")
+        if isinstance(profile, dict) and str(profile.get("profile_name", "")).endswith("-external-legend"):
+            valid = valid and outside is True
+        if outside:
+            field_right = number(report, "left_percent") + number(report, "width_percent")
+            valid = valid and 0 < field_right < 100 and left > width * field_right / 100
+        for key, actual in (("page_width_dots", width), ("page_height_dots", height)):
+            if key in report:
+                valid = valid and abs(number(report, key) - actual) <= 1
+    except (ValueError, OverflowError):
+        return {"ok": False, "required": True, "reason": "missing_or_invalid_legend_bounds"}
+    return {"ok": valid, "required": True, "reason": "in_bounds" if valid else "legend_out_of_bounds"}
+
+
 def verify_output(path: str | Path) -> dict[str, Any]:
     output = Path(path).resolve()
     if not output.is_dir():
@@ -4174,6 +4222,7 @@ def verify_output(path: str | Path) -> dict[str, Any]:
         "exports_confirmed": False,
         "source_data_not_modified": False,
         "font_readback": {"ok": False},
+        "series_legend": {"ok": False},
     }
     report_path = expected["origin_verify_report"]
     if report_path.is_file() and report_path.stat().st_size:
@@ -4192,8 +4241,9 @@ def verify_output(path: str | Path) -> dict[str, Any]:
                     and all(bool(exports.get(name)) for name in ("png", "pdf", "tif")),
                     "source_data_not_modified": report.get("source_data_modified") is False,
                     "font_readback": _font_readback_audit(report),
+                    "series_legend": _series_legend_audit(report),
                 }
-        except (OSError, json.JSONDecodeError):
+        except (OSError, ValueError, OverflowError):
             readback_valid = False
 
     semantic_pass = (
@@ -4202,6 +4252,7 @@ def verify_output(path: str | Path) -> dict[str, Any]:
         and semantic_checks["exports_confirmed"]
         and semantic_checks["source_data_not_modified"]
         and bool(semantic_checks["font_readback"].get("ok"))
+        and bool(semantic_checks["series_legend"].get("ok"))
     )
     programmatic_pass = all_nonempty and readback_valid and semantic_pass
     return {

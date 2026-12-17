@@ -236,7 +236,13 @@ def _stable_stage_error(stage: str, cause: Exception) -> Exception:
     if isinstance(cause, OriginEnvironmentError):
         cause_stage = _safe_identifier(getattr(cause, "stage", None), stage)
         messages = {
-            "import_originpro": "originpro could not be imported in the selected Python environment",
+            "import_originpro": (
+                "originpro could not be imported in the selected Python environment. "
+                "Check the worker Python override and the managed environment before retrying."
+            ),
+            "cleanup_partial_instance": (
+                "Origin startup and cleanup both failed. Stop and report both diagnostic codes."
+            ),
             "activate": "Origin Automation could not be activated",
             "read_version": "Origin version could not be read",
             "read_program_path": "Origin program path could not be read",
@@ -387,7 +393,7 @@ def _write_compatibility_report(
         "status": status,
         "connection_mode": ConnectionMode.NEW_ISOLATED.value,
         "keep_open": bool(keep_open),
-        "stages": [dict(name=name, **stages[name]) for name in SMOKE_STAGES],
+        "stages": [dict(name=name, **record) for name, record in stages.items()],
         "capability_probe": _capability_probe_from_stages(stages).to_dict(),
         "version_advisory": _version_advisory_payload(environment_payload),
         # A report cannot truthfully include its own final byte count while it
@@ -894,6 +900,13 @@ def _session_failure_stage(
     stages: dict[str, dict[str, Any]],
     error: OriginEnvironmentError,
 ) -> str:
+    if error.stage == "import_originpro":
+        # This happened before Automation. Preserve the established stage list
+        # on successful runs and leave activation untried on an import failure.
+        pending = stages.copy()
+        stages.clear()
+        stages.update({"import_originpro": {"status": "pending"}, **pending})
+        return "import_originpro"
     if error.stage in {"read_version", "validate_version"}:
         _mark_passed(stages, "activate")
         return "read_version"

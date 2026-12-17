@@ -120,10 +120,20 @@ class OriginSession:
         try:
             import originpro as op  # type: ignore
         except Exception as exc:  # noqa: BLE001
+            if isinstance(exc, ModuleNotFoundError):
+                check = {
+                    "originpro": "originpro_missing",
+                    "originext": "originext_missing",
+                }.get(str(exc.name).casefold(), "dependency_missing")
+            elif isinstance(exc, (ImportError, OSError)):
+                check = "dependency_load_failed"
+            else:
+                check = "package_initialization_failed"
             raise OriginEnvironmentError(
-                "originpro is not importable",
+                "originpro could not be imported in the selected Python environment",
                 code="originpro_import_failed",
                 stage="import_originpro",
+                diagnostics={"import_check": check},
             ) from exc
         if not getattr(op, "oext", False):
             raise OriginEnvironmentError(

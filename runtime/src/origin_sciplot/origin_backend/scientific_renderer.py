@@ -1036,9 +1036,9 @@ def _style_legend(
                 if label is not None:
                     label.remove()
         return None
-    legend = layer.label("legend")
+    legend = layer.label("legend") or layer.label("Legend")
     if legend is None:
-        return None
+        raise OriginDrawError("A required editable series legend is missing.")
     legend.set_int("link", 1)
     legend.text = "\n".join(_legend_lines(entries, main_plots, layer.plot_list()))
     _style_label(legend, style.legend_size_pt, bold=False)
@@ -1071,6 +1071,14 @@ def _position_publication_legend(
         "top", page_height * (style.layer_top_percent / 100 + (0 if external else 0.3 / style.page_height_cm))
     )
     layer.obj.LT_execute("doc -uw;")
+    return _read_publication_legend(op, legend, style)
+
+
+def _read_publication_legend(op: Any, legend: Any, style: AdaptiveOriginStyle) -> dict[str, float | int]:
+    """Observe fresh page and object metrics without moving the saved legend."""
+    external = style.profile_name.endswith("-external-legend")
+    page_width = float(op.lt_float("page.width"))
+    page_height = float(op.lt_float("page.height"))
     bounds = {key: float(legend.get_float(key)) for key in ("left", "top", "width", "height")}
     attach = int(legend.get_int("attach"))
     frame = int(legend.get_int("showframe"))
@@ -1793,6 +1801,20 @@ def run_scientific_template(
             output.result_pdf,
             output.result_tif,
         )
+        text = verify_report["origin_text_state"]
+        if "legend.fsize" in text:
+            # Export may refresh an anchor or regenerate the legend. Reacquire
+            # the object without writing to the document after it was saved.
+            graph.activate()
+            layer = graph[0]
+            legend = layer.label("legend") or layer.label("Legend")
+            if legend is None or legend.get_int("show") != 1:
+                raise OriginDrawError("The series legend disappeared during export.")
+            style = _figure_style(resolved)
+            text.update(_read_publication_legend(op, legend, style))
+            text.update(verify_text_fonts(op, {"legend": legend}, style.font_family))
+            text.update(verify_text_sizes({"legend": legend}, {"legend": style.legend_size_pt}))
+            text["legend.checked_after_export"] = True
         verify_report["exports"] = exports
         write_json(output.origin_verify_report, verify_report)
         write_json(
