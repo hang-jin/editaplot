@@ -1529,6 +1529,15 @@ def run_categorical_template(
             output.result_pdf,
             output.result_tif,
         )
+        if resolved.template_id in {"heatmap", "confusion_matrix"}:
+            from .research_grid_renderer import verify_exported_heatmap_scale
+
+            graph.activate()
+            state = verify_report["origin_text_state"]
+            state["color_scale_after_export"] = verify_exported_heatmap_scale(
+                op, graph[0], state["color_scale"]["scale_contract"],
+                verify_report["origin_plot_state"]["color_map"],
+            )
         if resolved.template_id == "heatmap":
             # Export/save can refresh axis-owned objects: verify the actual final state again.
             style = _figure_style(resolved)

@@ -156,3 +156,40 @@ def test_installed_launcher_without_python_on_path(tmp_path: Path, use_override:
     assert Path(payload["prefix"]).resolve() == Path(expected_prefix).resolve()
     assert payload["args"] == ["--diagnose", "--source", source]
     assert managed_python.is_file()
+
+
+@pytest.mark.parametrize(
+    ("cause", "check"),
+    [
+        (ModuleNotFoundError("private", name="originpro"), "originpro_missing"),
+        (ModuleNotFoundError("private", name="OriginExt"), "originext_missing"),
+        (ModuleNotFoundError("private", name="sensitive"), "dependency_missing"),
+        (ImportError("private dll path"), "dependency_load_failed"),
+        (RuntimeError("private"), "package_initialization_failed"),
+    ],
+)
+def test_worker_import_failure_leaves_automation_untried(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, cause: Exception, check: str,
+) -> None:
+    import builtins
+
+    original = builtins.__import__
+
+    def reject_import(name, *args, **kwargs):
+        if name == "originpro":
+            raise cause
+        return original(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", reject_import)
+    with pytest.raises(OriginEnvironmentError) as error:
+        smoke.run_origin_smoke(tmp_path / "smoke")
+    assert error.value.diagnostics == {"import_check": check}
+    raw = (tmp_path / "smoke" / "compatibility-report.json").read_text(encoding="utf8")
+    assert "sensitive" not in raw and "private" not in raw
+    report = json.loads(raw)
+    stages = {item["name"]: item["status"] for item in report["stages"]}
+    assert stages["import_originpro"] == "failed"
+    assert stages["activate"] == "pending"
+    assert report["error"]["stage"] == "import_originpro"
+    assert report["error"]["code"] == "originpro_import_failed"
+    assert "Automation" not in report["error"]["message"]

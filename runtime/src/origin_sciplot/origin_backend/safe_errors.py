@@ -83,6 +83,11 @@ _ACTIVATION_HRESULT_CODES = {
     0x800706BA: "origin_com_server_unavailable",
 }
 _HRESULT_TEXT = re.compile(r"(?i)\b0x([0-9a-f]{8})\b")
+# Some Automation wrappers stringify signed HRESULTs, including the tuple
+# commonly emitted by pywintypes. Do not interpret arbitrary account numbers.
+_HRESULT_DECIMAL = re.compile(
+    r"(?i)(?:^\s*\(?\s*|\bhresult\s*[:=]?\s*)(-?\d{10})(?=$|[\s,;)])"
+)
 _HRESULT_ATTRIBUTES = ("hresult", "HResult", "winerror", "scode")
 _RETRYABLE_ACTIVATION_CODES = frozenset(
     {
@@ -109,6 +114,7 @@ _PUBLIC_DIAGNOSTIC_FIELDS = frozenset(
         "execution_context",
         "requires_codex_user_approval",
         "requires_user_approval",
+        "import_check",
         "style_check",
         "geometry_check",
         "expected_value",
@@ -121,6 +127,10 @@ _PUBLIC_ACTIVATION_CODES = frozenset(_ACTIVATION_HRESULT_CODES.values()) | {
     "origin_instance_start_failed"
 }
 _PUBLIC_DIAGNOSTIC_ENUMS = {
+    "import_check": frozenset({
+        "originpro_missing", "originext_missing", "dependency_missing", "dependency_load_failed",
+        "package_initialization_failed",
+    }),
     "style_check": frozenset({
         "page_setup", "axis_setup", "title_setup", "legend_cleanup", "plot_setup",
         "graph_refresh", "page_layer_readback", "title_position", "title_size_readback",
@@ -193,7 +203,7 @@ def classify_origin_activation_error(
 
     ``pywintypes.com_error`` and ``comtypes`` do not use one consistent
     exception shape.  HRESULT values may be signed integers, unsigned
-    integers, nested inside ``args``, or present only as hexadecimal text.
+    integers, nested inside ``args``, or formatted as hexadecimal or decimal text.
     This classifier deliberately returns only a public code; callers must
     never surface the inspected exception payload.
     """
@@ -213,6 +223,12 @@ def classify_origin_activation_error(
                 code = _ACTIVATION_HRESULT_CODES.get(int(match.group(1), 16))
                 if code is not None:
                     return code
+            for match in _HRESULT_DECIMAL.finditer(value):
+                raw = int(match.group(1))
+                if -(2**31) <= raw <= 0xFFFFFFFF:
+                    code = _ACTIVATION_HRESULT_CODES.get(raw & 0xFFFFFFFF)
+                    if code is not None:
+                        return code
     return "origin_instance_start_failed"
 
 

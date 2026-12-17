@@ -87,6 +87,41 @@ Origin 2024b / 10.15 是当前唯一完成上述全链路实机验证的基线�
 但不能笼统写成“全部已经验证”。同一个产品的不同构建、不同 `originpro` / `OriginExt` 组合，
 以及不同模板所需能力都可能不同，所以最终结论来自本机证据。
 
+## 根据报错定位问题
+
+| 现象 | 先看哪里 | 下一步 |
+| --- | --- | --- |
+| `doctor` 通过，绘图却提示 `originpro_import_failed` | `error.diagnostics.import_check` | 检查本次命令的 `--python` 和 `EDITAPLOT_PYTHON` 是否选中了另一个解释器。更新完整仓库并执行 `setup` 后，可用已安装的启动器调用托管环境。 |
+| `origin_activation_cleanup_failed` | 下文的启动和清理两组短代码 | 请停止重试。手动打开应用和创建独立自动化实例是两个不同的测试。 |
+| `origin_page_geometry_mismatch` | `geometry_check` 和实测尺寸 | 报告给出的是页面实际尺寸，不能手改报告来放行。 |
+| 热图的色标检查失败 | `spectrum1` 属性名或 `PhysicalGridScaleValue` 后面的序号 | 请附矩阵行列数和出错字段。无需发送数据、工程或完整日志。 |
+| 多条曲线的图例越界 | `verify` 返回的 `semantic_checks.series_legend` | 旧报告缺少图例边界时，请用新版重新绘图。若当前页面确实放不下，缩短显示名称或加宽图页后重新确认方案。 |
+
+`originpro_missing` 和 `originext_missing` 分别表示工作进程没有找到对应包。
+`dependency_missing` 表示缺少其他依赖，`dependency_load_failed` 表示导入依赖时加载失败，
+`package_initialization_failed` 表示包初始化发生其他异常。此时报告把 `import_originpro`
+记为失败，`activate` 仍为待执行。请先核对工作进程实际使用的环境。
+
+### 坐标轴标题附近有横线
+
+先比较原生 OPJU、单独导出的 PNG 或 PDF 和嵌入 Word 后的结果。
+[OriginLab FAQ-1203](https://docs.originlab.com/quick-help/line-hovering-over-texts/)
+记录了 Origin 2024 在嵌入 Word 后文字上方出现横线的情况。若原生图中已经出现下划线，
+请注明具体版本、输出格式以及首次出现横线的步骤，附一张去除敏感信息的局部截图。
+仅凭“标题有下划线”无法认定是同一问题。
+
+### 图页、色标和图例如何复核
+
+- 先按页面点数和实际分辨率计算厘米值。两次按原尺寸写入后，只有原生读数稳定、
+  图层通过核对且偏差不超过 0.10 cm 和目标尺寸的 1% 时，才在最后一次写入补偿偏差。
+  最终仍以原目标尺寸和 0.03 cm 容差验收。单独的 COM 宽度偏差不会触发补偿。
+- 热图在应用图页定位后复核 [Spectrum1](https://docs.originlab.com/labtalk/ref/spectrum1-obj/)
+  的字体、刻度与显示属性。发生重置时只重设一次。导出后核对 101 个色阶、上下限、
+  6 个可编辑数字标签和色标位置。如果结果改变，验收失败。
+  在 2024b 重开 OPJU 后，先读取标签字体和字号，再检查色标标题，避免首次读取标题时报错。
+- XRD、趋势、散点等多系列图在导出后重新读取图例。离线 `verify` 根据保存的报告核对
+  图页和图例边界。若之后在 Origin 中手工改过工程，需要重新检查实际图形。
+
 ## Origin 2022 等版本同时出现 `style_graph` 和 `text_readback`
 
 `style_graph` 涵盖图页、坐标轴、标题和曲线。旧版会把多种样式错误归为文字读回失败，
@@ -178,8 +213,8 @@ Codex 只针对原来的精确 `origin-smoke` 或 `render` 命令发起正式、
 
 ## 获批后仍遇到 0x80080005 等启动错误时会怎样
 
-`0x80080005` 表示 COM Server 没有在规定时间内完成启动注册；它本身不能证明是 Origin 版本、
-Python 包或数据文件的问题。EditaPlot 会把常见启动错误收敛成短代码：
+[微软 HRESULT 说明](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-erref/705fb797-2175-4a90-b5a3-3918024b10b8)
+将 `0x80080005` 定义为服务器执行失败。仅凭这个代码不能确定具体原因。EditaPlot 会把常见启动错误收敛成短代码：
 
 - `origin_com_unspecified_failure`：对应 `0x80004005`；
 - `origin_com_call_rejected` / `origin_com_server_busy`：Origin 暂时拒绝或延后调用；

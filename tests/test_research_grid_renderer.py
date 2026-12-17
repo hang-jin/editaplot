@@ -416,3 +416,78 @@ def test_no_category_binding_session_export_or_palette_selection_commands():
     commands = "".join(op.commands)
     assert not re.search(r"axis\s+-ps|plotvm|pfm|save|expGraph|exit|normalize|smooth", commands)
     assert "linkpal=0" in commands
+
+
+def test_colorbar_with_theme_reset_is_reapplied_once_before_placing_labels(monkeypatch):
+    op = Origin()
+    original = op.layer.PutTheme
+
+    def reset(theme):
+        result = original(theme)
+        op.state["spectrum1.labels.fsize"] = 8
+        op.state["spectrum1.title"] = 1
+        return result
+
+    monkeypatch.setattr(op.layer, "PutTheme", reset)
+    region = SimpleNamespace(left_percent=85, top_percent=12, width_percent=10, height_percent=65)
+    state = position_grid_colorbar(
+        op, op.graph, op.layer, region=region, font_family="Arial", label_size_pt=17
+    )
+    assert state["style_reapplied"] is True
+    assert state["object_state"]["title"] == 0 and state["label_size_pt"] == 17
+    assert sum("spectrum1.title=0" in command for command in op.commands) == 2
+    assert len(op.layer.texts) == 6
+
+
+@pytest.mark.parametrize("drift", ["none", "label", "font", "color", "geometry", "flip", "visibility"])
+def test_heatmap_export_rechecks_the_visible_scale_and_entire_ramp(drift):
+    from origin_sciplot.origin_backend.research_grid_renderer import verify_exported_heatmap_scale
+
+    op = Origin()
+    ramp = build(op)["color_map"]
+    region = SimpleNamespace(left_percent=85, top_percent=12, width_percent=10, height_percent=65)
+    state = position_grid_colorbar(
+        op, op.graph, op.layer, region=region, font_family="Arial", label_size_pt=17
+    )
+    if drift == "label":
+        op.layer.texts[2].text = "wrong"
+    elif drift == "visibility":
+        op.layer.texts[1].set_int("show", 0)
+    elif drift == "flip":
+        op.state["layer.cmap.flippal"] = 1
+    elif drift != "none":
+        op.corruption = drift
+    before = list(op.commands)
+    if drift == "none":
+        result = verify_exported_heatmap_scale(op, op.layer, state, ramp)
+        assert (result["verified_labels"], result["verified_color_count"]) == (6, 101)
+    else:
+        with pytest.raises(OriginDrawError):
+            verify_exported_heatmap_scale(op, op.layer, state, ramp)
+    assert before == op.commands
+
+
+def test_reopened_scale_resolves_label_properties_before_title(monkeypatch):
+    from origin_sciplot.origin_backend.research_grid_renderer import verify_exported_heatmap_scale
+
+    op = Origin()
+    ramp = build(op)["color_map"]
+    region = SimpleNamespace(left_percent=85, top_percent=12, width_percent=10, height_percent=65)
+    contract = position_grid_colorbar(
+        op, op.graph, op.layer, region=region, font_family="Arial", label_size_pt=17
+    )
+    # Reports serialized in another key order must still use the tested query order.
+    contract["object_state"] = {"title": 0, **contract["object_state"]}
+    original = op.lt_float
+    reads = []
+
+    def reopened(key):
+        if key == "spectrum1.title" and "spectrum1.labels.font" not in reads:
+            raise RuntimeError("Uninitialized Spectrum1")
+        reads.append(key)
+        return original(key)
+
+    monkeypatch.setattr(op, "lt_float", reopened)
+    verify_exported_heatmap_scale(op, op.layer, contract, ramp)
+    assert reads[:2] == ["spectrum1.labels.font", "spectrum1.labels.fsize"]
+    assert "spectrum1.title" in reads

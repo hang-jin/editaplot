@@ -406,3 +406,44 @@ def test_smoke_and_render_workers_preserve_stable_cleanup_diagnostics(
     assert render_lines[-1]["diagnostics"] == diagnostics
     assert "recovery" not in smoke_lines[-1]
     assert "recovery" not in render_lines[-1]
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("HRESULT: -2146959355", "origin_com_server_execution_failed"),
+        ("(-2146959355, 'sensitive detail')", "origin_com_server_execution_failed"),
+        ("HRESULT=2147942405", "origin_com_activation_access_denied"),
+        ("account 2147942405", "origin_instance_start_failed"),
+        ("HRESULT=-21469593550", "origin_instance_start_failed"),
+    ],
+)
+def test_only_recognized_decimal_hresult_values_are_classified(raw: str, expected: str) -> None:
+    assert classify_origin_activation_error(RuntimeError(raw)) == expected
+
+
+def test_activation_and_cleanup_decimal_codes_stay_separate_and_private(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    from origin_sciplot.origin_backend.smoke_test import run_origin_smoke
+
+    attempts = []
+
+    def start(show: bool) -> None:
+        attempts.append(show)
+        raise RuntimeError("HRESULT -2146959355 private launch details")
+
+    def cleanup() -> None:
+        raise RuntimeError("HRESULT 2147942405 private cleanup details")
+
+    monkeypatch.setitem(sys.modules, "originpro", SimpleNamespace(oext=True, set_show=start, exit=cleanup))
+    with pytest.raises(OriginEnvironmentError, match="startup and cleanup") as error:
+        run_origin_smoke(tmp_path / "smoke")
+    assert attempts == [False]
+    assert error.value.code == "origin_activation_cleanup_failed"
+    report = (tmp_path / "smoke" / "compatibility-report.json").read_text(encoding="utf8")
+    diagnostic = json.loads(report)["error"]["diagnostics"]
+    assert diagnostic["primary_activation_code"] == "origin_com_server_execution_failed"
+    assert diagnostic["cleanup_error_code"] == "origin_com_activation_access_denied"
+    assert len(diagnostic) == 4
+    assert all(item not in report for item in ("private", "2146959355", "2147942405"))

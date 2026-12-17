@@ -261,3 +261,36 @@ def test_layer_x_mapping_uses_width_height_left_top_order() -> None:
     assert geometry["layer_x_height_percent"] == pytest.approx(80.0)
     assert geometry["layer_x_left_percent"] == pytest.approx(17.0)
     assert geometry["layer_x_top_percent"] == pytest.approx(6.0)
+
+
+@pytest.mark.parametrize(
+    ("widths", "corrected"),
+    [([17.957, 17.957], True), ([17.957, 17.950], False), ([17.7, 17.7], False)],
+)
+def test_small_native_page_bias_requires_repeatable_measurements_and_final_readback(
+    widths: list[float], corrected: bool,
+) -> None:
+    import re
+
+    op = FakeOrigin({"page.width": 17.957 / 2.54 * 600})
+    graph = FakeGraph()
+    writes: list[float] = []
+
+    def write(command: str) -> bool:
+        width = float(command.split("page.width=(", 1)[1].split("/", 1)[0])
+        writes.append(width)
+        assert re.search(r"page\.height=\(12/2\.54\)\*page\.resy", command)
+        observed = widths[len(writes) - 1] if len(writes) < 3 else width - 0.043
+        op.values["page.width"] = observed / 2.54 * 600
+        return True
+
+    graph.obj.LT_execute = write
+    if corrected:
+        result = verify_page_and_layer(graph, FakeLayer(), origin=op, style=SMOKE_STYLE)
+        assert result["width_cm"] == pytest.approx(18)
+        assert result["page_write_compensation_cm"]["width_cm"] == pytest.approx(0.043)
+        assert writes == pytest.approx([18, 18, 18.043])
+    else:
+        with pytest.raises(RuntimeError, match="page width"):
+            verify_page_and_layer(graph, FakeLayer(), origin=op, style=SMOKE_STYLE)
+        assert writes == [18, 18, 18]

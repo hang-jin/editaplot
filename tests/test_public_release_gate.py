@@ -226,3 +226,15 @@ def test_public_guidance_has_no_legacy_origin_status_gate() -> None:
     for path in fixed_paths:
         content = path.read_text(encoding="utf-8").casefold()
         assert all(token.casefold() not in content for token in forbidden), path
+
+
+def test_aws_identifier_case_is_specific_to_that_rule() -> None:
+    policy = json.loads((PRODUCT_ROOT / "release" / "public-release-policy.json").read_text(encoding="utf-8"))
+    patterns = {
+        item["id"]: re.compile(item["pattern"], flags=re.IGNORECASE) for item in policy["secret_patterns"]
+    }
+    key = "AK" + "IA" + "EXAMPLE1" * 2
+    assert patterns["aws_access_key"].search(key)
+    assert not patterns["aws_access_key"].search(key.lower())
+    assert not patterns["aws_access_key"].search(key[:4] + key[4:].lower())
+    assert patterns["assigned_secret"].search("pAsSwOrD" + "=unit_test_value")

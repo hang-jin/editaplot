@@ -2646,3 +2646,56 @@ def test_curated_collection_pages_link_back_to_verified_artifacts() -> None:
         assert 'href="../index.zh-CN.html"' in document
         assert "../gallery/" in document
         assert '<html lang="zh-CN">' in document
+
+
+@pytest.mark.parametrize(
+    ("change", "ok"),
+    [
+        ({}, True),
+        ({"legend.left": 950}, False),
+        ({"legend.top": -1}, False),
+        ({"legend.top": 930}, False),
+        ({"legend.left": 600}, False),
+        ({"legend.width": 0}, False),
+        ({"legend.width": None}, False),
+        ({"legend.height": float("nan")}, False),
+        ({"legend.attach": True}, False),
+        ({"page.width": 2000}, False),
+    ],
+)
+def test_offline_verify_checks_series_legend_against_physical_page(tmp_path, change, ok):
+    state = {
+        "page.width": 1000, "page.height": 1000,
+        "legend.left": 760, "legend.top": 50, "legend.width": 180, "legend.height": 140,
+        "legend.attach": 1, "legend.showframe": 0, "legend.outside_data_field": True,
+        "legend.fsize": 15, "legend.font_code": 42, "font_code_expected": 42, **change,
+    }
+    report = {
+        "template_id": "xrd",
+        "origin_series_columns": [{"label": "A"}, {"label": "B"}],
+        "plot_spec": {"plot_kind": "line"},
+        "left_percent": 10, "width_percent": 60, "page_width_dots": 1000, "page_height_dots": 1000,
+        "origin_axis_state": {"x": 1}, "origin_text_state": state,
+        "exports": {"png": True, "pdf": True, "tif": True}, "source_data_modified": False,
+    }
+    for name in ("result.opju", "result.pdf", "result.png", "result.tif", "validation_report.json"):
+        (tmp_path / name).write_bytes(b"{}")
+    (tmp_path / "origin_verify_report.json").write_text(json.dumps(report), encoding="utf8")
+    result = verify_output(tmp_path)
+    assert result["programmatic_pass"] is ok
+    assert result["semantic_checks"]["series_legend"]["ok"] is ok
+
+
+def test_legacy_multi_series_legend_without_bounds_cannot_pass() -> None:
+    report = {
+        "plot_spec": {"plot_kind": "line"},
+        "origin_series_columns": [{"label": "A"}, {"label": "B"}],
+        "origin_text_state": {"legend.fsize": 16, "legend.showframe": 0},
+    }
+    assert core._series_legend_audit(report)["ok"] is False
+    report["origin_text_state"] = {"x_title.fsize": 16}
+    assert core._series_legend_audit(report)["ok"] is False
+    report["origin_series_columns"].pop()
+    assert core._series_legend_audit(report)["ok"] is True
+    report["origin_series_columns"][0]["error_column"] = "A_SD"
+    assert core._series_legend_audit(report)["ok"] is False

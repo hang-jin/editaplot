@@ -134,12 +134,14 @@
 - Never overwrite the source or add fabricated source columns.
 - Store helper columns only in memory or the Origin workbook copy and report their purpose.
 - Redact private absolute paths and local Origin environment details from public logs and examples.
+- For `import_originpro`, check the actual worker interpreter and report only the
+  `import_check` identifier. An explicit `--python` or `EDITAPLOT_PYTHON` can differ from the
+  managed environment. Leave Automation untried until imports work.
 - For a failed `style_graph` smoke, read `error.diagnostics.style_check` or `geometry_check` in
   `compatibility-report.json`. Report the short identifier with the product version, stage and
   error code. Only title text, font or size readback failures identify `text_readback` as unavailable.
   Older reports can misclassify other style failures. Do not infer a second fault or skip smoke.
   The worker already reapplies a mismatched title once within its own graph.
-
 - If activation and cleanup both fail, publish only `primary_activation_code`,
   `primary_activation_stage`, `cleanup_error_code`, and `cleanup_error_stage` in the structured
   diagnostic payload. Do not include an account name, local path, raw HRESULT, or raw COM text, and

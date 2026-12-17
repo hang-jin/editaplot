@@ -230,6 +230,19 @@ def _grid_scale_labels(lower: float, upper: float) -> tuple[tuple[float, str], .
     raise OriginDrawError("The color range cannot be labelled without hiding numeric differences.")
 
 
+def _read_scale_style(op: Any, expected: dict[str, float]) -> tuple[dict[str, float], list[str]]:
+    # Spectrum1.labels.* are nested LabTalk properties. A generic object
+    # GetNumProp call can return NaN for them even on a valid graph.
+    # On a reopened 2024b graph, evaluating Spectrum1.title first can fail
+    # in LT_evaluate. Query the label subtree before the title flag.
+    ordered = dict.fromkeys(("labels.font", "labels.fsize", *expected))
+    actual = {name: float(op.lt_float(f"spectrum1.{name}")) for name in ordered}
+    mismatches = [name for name, value in expected.items() if actual[name] != value]
+    if op.get_lt_str("spectrum1.labels.cusfmt") != " ":
+        mismatches.append("labels.cusfmt")
+    return actual, mismatches
+
+
 def position_grid_colorbar(
     op: Any,
     graph: Any,
@@ -280,22 +293,18 @@ def position_grid_colorbar(
     lower, upper = _range((layer.get_float("cmap.zmin"), layer.get_float("cmap.zmax")), "color")
     _require(lower < upper and math.isfinite(upper - lower), "The color scale must increase linearly.")
     ticks = _grid_scale_labels(lower, upper)
-    _require(
-        bool(
-            layer.obj.LT_execute(
-                "spectrum1.title=0;spectrum1.show=1;spectrum1.attach=1;spectrum1.revorder=1;"
-                "spectrum1.labels.autodisp=0;spectrum1.labels.show=0;"
-                f"spectrum1.labels.fsize={label_size_pt:.17g};spectrum1.labels.bold=0;"
-                f"spectrum1.labels.font=font({font_family});"
-                "spectrum1.levels.major=3;spectrum1.levels.type=1;"
-                f"spectrum1.levels.from={lower:.17g};spectrum1.levels.to={upper:.17g};"
-                "spectrum1.levels.inc=0;spectrum1.levels.majorticks=6;spectrum1.levels.minorticks=0;"
-                'spectrum1.labels.numdisp=6;spectrum1.labels.cusfmt$=" ";'
-                "spectrum1.barthick=100;doc -uw;"
-            )
-        ),
-        "Origin rejected physical-grid colorbar styling.",
+    style_command = (
+        "spectrum1.title=0;spectrum1.show=1;spectrum1.attach=1;spectrum1.revorder=1;"
+        "spectrum1.labels.autodisp=0;spectrum1.labels.show=0;"
+        f"spectrum1.labels.fsize={label_size_pt:.17g};spectrum1.labels.bold=0;"
+        f"spectrum1.labels.font=font({font_family});"
+        "spectrum1.levels.major=3;spectrum1.levels.type=1;"
+        f"spectrum1.levels.from={lower:.17g};spectrum1.levels.to={upper:.17g};"
+        "spectrum1.levels.inc=0;spectrum1.levels.majorticks=6;spectrum1.levels.minorticks=0;"
+        'spectrum1.labels.numdisp=6;spectrum1.labels.cusfmt$=" ";'
+        "spectrum1.barthick=100;doc -uw;"
     )
+    _require(bool(layer.obj.LT_execute(style_command)), "Origin rejected physical-grid colorbar styling.")
     # Ordinary Spectrum1 positions are reset by its native anchor on refresh.
     # Reuse the independently verified SHAP page-position Theme protocol.
     try:
@@ -323,6 +332,30 @@ def position_grid_colorbar(
         )
     except (AttributeError, TypeError, ValueError, RuntimeError) as error:
         raise OriginDrawError("Origin physical-grid colorbar page anchor could not be verified.") from error
+    font_code = float(op.lt_float(f"font({font_family})"))
+    expected_style = {
+        "title": 0,
+        "show": 1,
+        "attach": 1,
+        "revorder": 1,
+        "labels.autodisp": 0,
+        "labels.show": 0,
+        "labels.fsize": label_size_pt,
+        "labels.bold": 0,
+        "labels.font": font_code,
+        "barthick": 100,
+        "levels.major": 3, "levels.type": 1, "levels.from": lower, "levels.to": upper,
+        "levels.inc": 0, "levels.majorticks": 6, "levels.minorticks": 0, "labels.numdisp": 6,
+    }
+    _require(math.isfinite(font_code) and font_code > 0, "Origin colorbar font is unavailable.")
+    # Applying the native anchor theme may reinstate inherited label settings.
+    # Restore the scale once before adding labels, then measure its final geometry.
+    actual_style, mismatches = _read_scale_style(op, expected_style)
+    reapplied = bool(mismatches)
+    if reapplied:
+        _require(bool(layer.obj.LT_execute(style_command)), "Origin rejected colorbar style restoration.")
+        actual_style, mismatches = _read_scale_style(op, expected_style)
+    _require(not mismatches, "Origin colorbar readback failed for " + ", ".join(mismatches) + ".")
     page_width, page_height = float(op.lt_float("page.width")), float(op.lt_float("page.height"))
     _require(
         all(math.isfinite(value) and value > 0 for value in (page_width, page_height)),
@@ -345,27 +378,6 @@ def position_grid_colorbar(
         and math.isfinite(geometry["width_percent"])
         and 0 < geometry["width_percent"] <= expected["width_percent"],
         "Origin physical-grid colorbar geometry differs from the frozen region.",
-    )
-    font_code = float(op.lt_float(f"font({font_family})"))
-    expected_style = {
-        "title": 0,
-        "show": 1,
-        "attach": 1,
-        "revorder": 1,
-        "labels.autodisp": 0,
-        "labels.show": 0,
-        "labels.fsize": label_size_pt,
-        "labels.bold": 0,
-        "labels.font": font_code,
-        "barthick": 100,
-        "levels.major": 3, "levels.type": 1, "levels.from": lower, "levels.to": upper,
-        "levels.inc": 0, "levels.majorticks": 6, "levels.minorticks": 0, "labels.numdisp": 6,
-    }
-    actual_style = {name: float(op.lt_float(f"spectrum1.{name}")) for name in expected_style}
-    _require(
-        math.isfinite(font_code) and font_code > 0 and actual_style == expected_style
-        and op.get_lt_str("spectrum1.labels.cusfmt") == " ",
-        "Origin physical-grid colorbar font or visibility failed exact readback.",
     )
     from .evidence_renderer import _add_shap_page_label
 
@@ -418,4 +430,64 @@ def position_grid_colorbar(
         "label_font_code": actual_style["labels.font"],
         "font_code_expected": font_code,
         "object_state": actual_style,
+        "style_reapplied": reapplied,
     }
+
+
+def verify_exported_heatmap_scale(
+    op: Any, layer: Any, contract: dict[str, Any], ramp: dict[str, Any],
+) -> dict[str, Any]:
+    """Observe the saved/exported scale without repairing an already exported graph."""
+    layer.activate()
+    _, mismatches = _read_scale_style(op, contract["object_state"])
+    _require(not mismatches, "Export changed colorbar properties " + ", ".join(mismatches) + ".")
+    expected_codes = ramp["origin_codes"]
+    _require(
+        len(expected_codes) == 101 and float(layer.get_float("cmap.numColors")) == len(expected_codes)
+        and float(layer.get_float("cmap.flippal")) == 0
+        and float(op.lt_float("layer.cmap.zmin")) == ramp["zmin"]
+        and float(op.lt_float("layer.cmap.zmax")) == ramp["zmax"]
+        and all(
+            float(op.lt_float(f"layer.cmap.color{i}")) == code
+            for i, code in enumerate(expected_codes, 1)
+        ),
+        "Export changed the heatmap color order, levels or limits.",
+    )
+    width, height = (float(op.lt_float(f"page.{key}")) for key in ("width", "height"))
+    _require(all(math.isfinite(v) and v > 0 for v in (width, height)), "Invalid exported page dimensions.")
+    geometry = {
+        key: float(op.lt_float(f"spectrum1.{key}"))
+        for key in ("left", "top", "width", "height")
+    }
+    for key, actual in geometry.items():
+        size = width if key in {"left", "width"} else height
+        _require(
+            math.isfinite(actual) and (actual > 0 if key in {"width", "height"} else actual >= 0)
+            and abs(actual / size * 100 - contract["geometry"][key + "_percent"])
+            <= LAYER_GEOMETRY_TOLERANCE_PERCENT,
+            f"Export moved the colorbar ({key}).",
+        )
+    right = geometry["left"] + geometry["width"]
+    region = contract["reserved_region"]
+    limit = (region["left_percent"] + region["width_percent"]) * width / 100
+    labels = contract["numeric_labels"]
+    _require(len(labels) == 6, "Missing colorbar tick evidence.")
+    previous_bottom = 0.0
+    for index, expected in enumerate(labels):
+        name = f"PhysicalGridScaleValue{index + 1}"
+        label = layer.label(name)
+        _require(label is not None and str(label.text) == expected["text"], f"Export changed {name}.")
+        left, top, w, h, size, font = (
+            float(label.get_float(key)) for key in ("left", "top", "width", "height", "fsize", "font")
+        )
+        center = geometry["top"] + geometry["height"] * index / 5
+        _require(
+            all(math.isfinite(v) for v in (left, top, w, h, size, font))
+            and label.get_int("attach") == 1 and label.get_int("show") == 1
+            and abs(size - contract["label_size_pt"]) <= 0.05 and font == contract["font_code_expected"]
+            and right < left < left + w <= min(limit, width) and previous_bottom <= top < top + h <= height
+            and abs(top + h / 2 - center) <= height * LAYER_GEOMETRY_TOLERANCE_PERCENT / 100,
+            f"Export changed the font, visibility or position of {name}.",
+        )
+        previous_bottom = top + h
+    return {"geometry": geometry, "verified_color_count": len(expected_codes), "verified_labels": len(labels)}
