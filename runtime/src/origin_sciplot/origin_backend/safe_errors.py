@@ -109,6 +109,7 @@ _PUBLIC_DIAGNOSTIC_FIELDS = frozenset(
         "execution_context",
         "requires_codex_user_approval",
         "requires_user_approval",
+        "style_check",
         "geometry_check",
         "expected_value",
         "measured_value",
@@ -120,6 +121,13 @@ _PUBLIC_ACTIVATION_CODES = frozenset(_ACTIVATION_HRESULT_CODES.values()) | {
     "origin_instance_start_failed"
 }
 _PUBLIC_DIAGNOSTIC_ENUMS = {
+    "style_check": frozenset({
+        "page_setup", "axis_setup", "title_setup", "legend_cleanup", "plot_setup",
+        "graph_refresh", "page_layer_readback", "title_position", "title_size_readback",
+        "title_font_readback", "title_text_readback", "title_visibility", "title_bounds",
+        "plot_width_readback", "plot_color_readback", "plot_style_readback",
+        "background_readback", "axis_readback",
+    }),
     "geometry_check": frozenset({"page_width_cm", "page_height_cm"}),
     "primary_activation_code": _PUBLIC_ACTIVATION_CODES,
     "primary_activation_stage": frozenset({"create_instance"}),

@@ -160,13 +160,13 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/safe_errors.py",
-      "size_bytes": 10600,
-      "sha256": "47c240c35d46c49c990c340e68bf52f3ffdce626024aa35565b6f093df3b8e75"
+      "size_bytes": 11049,
+      "sha256": "f2a59e023f2dd59006fed1c60a2470b44d0c93dff5687bf4ef05a97d42e9c445"
     },
     {
       "path": "src/origin_sciplot/origin_backend/scientific_renderer.py",
-      "size_bytes": 74179,
-      "sha256": "13e0551c75ebea86d0b8999630291275435695aed620b4c0d153e04dfd9f524a"
+      "size_bytes": 74219,
+      "sha256": "22595f100c19ec390338cd8fc5c46a8007fca5e386303792ee17410625c3098d"
     },
     {
       "path": "src/origin_sciplot/origin_backend/session.py",
@@ -185,8 +185,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/smoke_test.py",
-      "size_bytes": 37779,
-      "sha256": "4f369edbbb49fc3aa7dadd6d9bf6a082237ae1ec6709d2442c6ca14f62434232"
+      "size_bytes": 41969,
+      "sha256": "51d2ce697a3eace6efe0f0080075e20b00cb7eed2ead3fbc7619766ab51ff8b1"
     },
     {
       "path": "src/origin_sciplot/origin_backend/template_capabilities.py",
@@ -205,8 +205,8 @@
     },
     {
       "path": "src/origin_sciplot/origin_backend/verify_utils.py",
-      "size_bytes": 22098,
-      "sha256": "25191f1d2b455cf918d58dcdc24f303e5aef46029b89b4a057577557642c0843"
+      "size_bytes": 22923,
+      "sha256": "ee5adaa56c12256fced050b8ad76870d41fc24c4d9e7f1d1bd9bddece6949656"
     },
     {
       "path": "src/origin_sciplot/origin_backend/version_risks.py",
@@ -365,8 +365,8 @@
     },
     {
       "path": "src/origin_sciplot/workers/origin_smoke_worker.py",
-      "size_bytes": 4087,
-      "sha256": "c1f4d664e0a679deecc21f81e233bb958787a40d1c75e27eadbd8c6c12a7b1e2"
+      "size_bytes": 4212,
+      "sha256": "89eda588fab3ccc319244628a29d853e3586568281dcfa24c1a947c4b7cb177c"
     },
     {
       "path": "src/origin_sciplot/workers/process_launcher.py",

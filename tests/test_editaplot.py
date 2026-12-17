@@ -2396,11 +2396,12 @@ def test_public_asset_provenance_is_complete_and_synthetic() -> None:
 
     preview = records["runtime/templates/xps_c1s_fit/preview.png"]
     assert preview["png_text"] == {"Software": "EditaPlot"}
-    support_qr = records["assets/support/wechat-tip.png"]
-    assert support_qr["kind"] == "author_provided_support_payment_qr"
-    assert support_qr["contains_payment_identifier"] is True
-    assert support_qr["public_release_basis"] == "author_explicitly_approved_support_destination"
-    assert support_qr["png_text"] == {}
+    for provider in ("wechat", "alipay"):
+        support_qr = records[f"assets/support/{provider}-tip.png"]
+        assert support_qr["kind"] == "author_provided_support_payment_qr"
+        assert support_qr["contains_payment_identifier"] is True
+        assert support_qr["public_release_basis"] == "author_explicitly_approved_support_destination"
+        assert support_qr["png_text"] == {}
     trpl_header = (
         (PRODUCT_ROOT / "examples" / "gallery" / "pl_trpl.csv").read_text(encoding="utf-8").splitlines()[0]
     )

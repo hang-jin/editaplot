@@ -82,11 +82,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return WorkerExitCode.ORIGIN_ENVIRONMENT
     except OriginDrawError as exc:
+        diagnostics = structured_error_diagnostics(exc)
         proto.error(
             exc.code,
             safe_error_message(exc),
             stage=exc.stage,
             compatibility_report=_report_path(args.output_dir),
+            **({"diagnostics": diagnostics} if diagnostics else {}),
         )
         return WorkerExitCode.ORIGIN_DRAW
     except OriginExportError as exc:

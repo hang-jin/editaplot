@@ -249,6 +249,10 @@ Origin、版本或数据有问题。Codex 应为原来的精确命令发起一�
 Origin 窗口不会继续占锁。该保护不覆盖手动 Origin 脚本、旧版 EditaPlot 或其他程序，看到排队
 状态时不要重复启动相同任务。
 
+如果同时看到 `style_graph` 和 `text_readback`，请先查看本次 `compatibility-report.json`
+中的 `error.diagnostics.style_check`。[兼容性说明](origin-2021-2026-compatibility.md)
+列出了标题、坐标轴和曲线等具体检查项。若检查未通过，请保留报告并停止正式出图。
+
 如果旧版本曾在 `style_graph` 阶段提示左边距应为 `17`、却读回约 `70.06`，请先更新仓库的
 `main`，再重新运行 `setup` 和同一条 smoke。这个问题来自旧版几何反读兼容层，不需要改 Origin、
 注册表或 DCOM，也不需要管理员权限。新版会用两条 Origin 原生 LabTalk 路径交叉确认图层几何；

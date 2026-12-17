@@ -68,7 +68,7 @@ def _classification(relative: str) -> str:
         return "verified_origin_export_from_synthetic_fixture"
     if "/assets/palettes/" in f"/{relative}" or relative.startswith("assets/palettes/"):
         return "generated_original_palette_asset"
-    if relative == "assets/support/wechat-tip.png":
+    if relative in {"assets/support/wechat-tip.png", "assets/support/alipay-tip.png"}:
         return "author_provided_support_payment_qr"
     if relative.endswith("resources/app_icon.png"):
         return "original_application_icon"
@@ -125,7 +125,7 @@ def main() -> int:
             "synthetic_or_generated": True,
             "contains_phi": False,
         }
-        if relative == "assets/support/wechat-tip.png":
+        if record["kind"] == "author_provided_support_payment_qr":
             record["public_release_basis"] = "author_explicitly_approved_support_destination"
             record["contains_payment_identifier"] = True
         if path.suffix.lower() == ".png":
@@ -147,9 +147,9 @@ def main() -> int:
             "path": "tools/generate_research_data.py",
             "sha256": _sha256(root / "tools" / "generate_research_data.py"),
         },
-        # This exact inventory includes the author's 2026-12-15 gallery review.
+        # Keep the 2026-12-15 review and the author's explicit 2026-12-17 Alipay addition.
         "human_review": review_record(
-            records, "29cddac7d8f7043719d462cf71c786dd42ad9902933a9489fed38dfc512d3de1", "2026-12-15"
+            records, "22d22078bde64199ced50ebb58536a8f2a2c8de7547db9d9b3705f7d7dff1bac", "2026-12-17"
         ),
         "asset_count": len(records),
         "assets": records,

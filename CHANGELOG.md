@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-17 — Origin style checks and optional tips
+
+- Refresh editable axis-title handles together, including delayed or uppercase objects.
+  Check the applied tick font, colour and size even when a property command returns false.
+  Reapply a mismatched smoke title once and require fresh text, style and bounds checks.
+- Report the specific style check in worker errors and compatibility reports. Reserve
+  `text_readback` failures for title text, font and size. Keep the existing geometry diagnostics.
+- Show the author's Alipay and WeChat Pay codes side by side in both README files.
+
 ## 2026-12-15 — Native figure redesign
 
 - Regenerate 54 verified Origin examples across all 45 public templates, including

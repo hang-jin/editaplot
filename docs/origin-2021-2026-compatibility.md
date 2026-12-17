@@ -87,6 +87,30 @@ Origin 2024b / 10.15 是当前唯一完成上述全链路实机验证的基线�
 但不能笼统写成“全部已经验证”。同一个产品的不同构建、不同 `originpro` / `OriginExt` 组合，
 以及不同模板所需能力都可能不同，所以最终结论来自本机证据。
 
+## Origin 2022 等版本同时出现 `style_graph` 和 `text_readback`
+
+`style_graph` 涵盖图页、坐标轴、标题和曲线。旧版会把多种样式错误归为文字读回失败，
+所以这两条提示可能来自同一次失败。仅凭提示无法判断 Origin 版本或某个文件是否有问题。
+
+先更新完整仓库并运行 `setup`，再用新的空目录运行一次 `origin-smoke`，保留原报告。
+新版会在刷新后重新获取可编辑的轴标题。若读回的标题与要求不符，它会在同一张测试图中
+重新应用一次样式并复核。标题内容、字体、字号、可见性或页面边界仍有误时，检查会停止。
+
+如果还有报错，查看本次 `compatibility-report.json` 里的 `error.diagnostics.style_check`。
+
+| 读到的值 | 要检查的环节 |
+| --- | --- |
+| `page_setup`、`page_layer_readback` | 图页设置或图层尺寸 |
+| `axis_setup`、`axis_readback` | 坐标轴设置或刻度样式 |
+| `title_setup`、`title_position`、`title_visibility`、`title_bounds` | 标题对象、位置、显示状态或是否超出页面 |
+| `title_text_readback`、`title_font_readback`、`title_size_readback` | 标题内容、字体或字号，只有这三项失败才标记 `text_readback` 不可用 |
+| `plot_setup`、`plot_width_readback`、`plot_color_readback`、`plot_style_readback` | 曲线设置、线宽、颜色或线型 |
+| `graph_refresh`、`background_readback`、`legend_cleanup` | 图页刷新、背景或模板自带的图例 |
+
+`origin_page_geometry_mismatch` 仍使用 `geometry_check` 标明宽或高。反馈时只需提供 Origin
+版本、`stage`、`code` 和有值的 `style_check` 或 `geometry_check`。无需公开完整日志或数据。
+本次在 Origin 2024b 上实测了标题被重置一次和持续被改写两种情形。2022 仍需在目标机器复测。
+
 ## 2026b SR1 出现“17 读成 70.06”时
 
 我们已经收到并定位了这一类真实反馈：Origin 2026b SR1 可以正常启动、建表和建图，但旧版

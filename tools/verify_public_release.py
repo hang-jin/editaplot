@@ -848,6 +848,16 @@ class ReleaseAudit:
                     "Public asset is not explicitly synthetic or generated.",
                     relative,
                 )
+            if _expected_asset_kind(relative) == "author_provided_support_payment_qr" and (
+                record.get("contains_payment_identifier") is not True
+                or record.get("public_release_basis") != "author_explicitly_approved_support_destination"
+                or record.get("png_text") != {}
+            ):
+                self.fail(
+                    "asset_support_qr_review",
+                    "Support codes require an approved destination and metadata-free PNG.",
+                    relative,
+                )
             if spec.get("require_contains_phi_false") and record.get("contains_phi") is not False:
                 self.fail("asset_phi_status", "Public asset is not explicitly marked PHI-free.", relative)
             if path.suffix.casefold() == ".png":
@@ -899,7 +909,7 @@ def _expected_asset_kind(relative: str) -> str | None:
         return "verified_origin_export_from_synthetic_fixture"
     if relative.startswith("assets/palettes/") or relative.startswith("skill/editaplot/assets/palettes/"):
         return "generated_original_palette_asset"
-    if relative == "assets/support/wechat-tip.png":
+    if relative in {"assets/support/wechat-tip.png", "assets/support/alipay-tip.png"}:
         return "author_provided_support_payment_qr"
     if relative == "runtime/src/origin_sciplot/resources/app_icon.png":
         return "original_application_icon"

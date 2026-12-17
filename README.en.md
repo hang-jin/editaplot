@@ -291,9 +291,17 @@ If EditaPlot helped, you are welcome to buy me a coffee. Even a small tip encour
 Tips are entirely optional. They do not unlock features, change support priority or affect Apache-2.0 rights. Sharing the project or reporting a useful issue is just as welcome.
 
 <details>
-<summary>WeChat support QR</summary>
+<summary>WeChat Pay and Alipay support codes</summary>
 
-<p align="center"><a href="assets/support/wechat-tip.png"><img src="assets/support/wechat-tip.png" width="280" alt="Author-provided WeChat support QR code"></a></p>
+<div align="center">
+<table>
+  <tr><th align="center">WeChat Pay</th><th align="center">Alipay</th></tr>
+  <tr>
+    <td align="center"><a href="assets/support/wechat-tip.png"><img src="assets/support/wechat-tip.png" width="280" alt="Author-provided WeChat Pay support QR code"></a></td>
+    <td align="center"><a href="assets/support/alipay-tip.png"><img src="assets/support/alipay-tip.png" width="254" alt="Author-provided Alipay support QR code"></a></td>
+  </tr>
+</table>
+</div>
 
 Please do not include experimental data, medical records or account details in a payment note.
 

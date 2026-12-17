@@ -12,7 +12,7 @@ if str(RUNTIME_SRC) not in sys.path:
     sys.path.insert(0, str(RUNTIME_SRC))
 
 from origin_sciplot.origin_backend import smoke_test as smoke_module  # noqa: E402
-from origin_sciplot.origin_backend.capabilities import ConnectionMode  # noqa: E402
+from origin_sciplot.origin_backend.capabilities import ConnectionMode, parse_origin_version  # noqa: E402
 from origin_sciplot.origin_backend.safe_errors import (  # noqa: E402
     OriginDrawError,
     OriginEnvironmentError,
@@ -474,3 +474,230 @@ def test_smoke_forwards_keep_open_and_uses_isolated_session(
     assert factory.events[0] == ("session_factory", True, "new_isolated")
     assert ("session_enter", True, "new_isolated") in factory.events
     assert ("session_exit", True) in factory.events
+
+
+@pytest.mark.parametrize(
+    ("check", "text_failed"),
+    [
+        ("axis_setup", False),
+        ("title_setup", False),
+        ("page_layer_readback", False),
+        ("plot_width_readback", False),
+        ("title_bounds", False),
+        ("title_visibility", False),
+        ("title_text_readback", True),
+        ("title_size_readback", True),
+        ("title_font_readback", True),
+    ],
+)
+def test_style_failure_reports_only_the_observed_capability(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, check: str, text_failed: bool,
+) -> None:
+    factory = FakeSessionFactory()
+
+    def fail(*_args: Any) -> None:
+        with smoke_module._style_check(check):
+            raise RuntimeError(PRIVATE_DETAIL)
+
+    monkeypatch.setattr(smoke_module, "_style_smoke_graph", fail)
+    with pytest.raises(OriginDrawError) as caught:
+        run_origin_smoke(tmp_path / "smoke", session_factory=factory)
+    raw = (tmp_path / "smoke" / "compatibility-report.json").read_text("utf-8")
+    assert PRIVATE_DETAIL not in raw and "Somebody" not in raw and "0x80004005" not in raw
+    report = json.loads(raw)
+    assert caught.value.code == "origin_smoke_style_graph_failed"
+    assert report["error"]["diagnostics"] == {"style_check": check}
+    stages = {item["name"]: item for item in report["stages"]}
+    assert stages["style_graph"]["style_check"] == check
+    assert stages["save_project"]["status"] == stages["export"]["status"] == "pending"
+    probe = report["capability_probe"]
+    assert probe["available_capabilities"] == ["core_2d"]
+    assert probe["unavailable_capabilities"] == (["text_readback"] if text_failed else [])
+
+
+def test_unknown_style_failure_does_not_identify_an_unobserved_capability() -> None:
+    with pytest.raises(OriginDrawError) as caught, smoke_module._style_check("private_name"):
+        raise RuntimeError(PRIVATE_DETAIL)
+    error = smoke_module._stable_stage_error("style_graph", caught.value)
+    assert error.diagnostics == {}
+    stages = smoke_module._new_stage_records()
+    smoke_module._mark_failed(stages, "style_graph", error)
+    assert not smoke_module._capability_probe_from_stages(stages).unavailable_capabilities
+
+
+class TitleObject:
+    def __init__(self) -> None:
+        self.values = {"width": 12.0, "height": 5.0}
+        self.text = ""
+
+    def set_int(self, key: str, value: int) -> None:
+        self.values[key] = value
+
+    def set_float(self, key: str, value: float) -> None:
+        self.values[key] = value
+
+    def get_int(self, key: str) -> int:
+        return int(self.values[key])
+
+    def get_float(self, key: str) -> float:
+        return self.values[key]
+
+
+class TitleLayer:
+    def __init__(self) -> None:
+        self.obj = self
+        self.titles = {"XB": TitleObject(), "YL": TitleObject()}
+        self.refreshes = 0
+        self.axis_values: dict[str, float] = {}
+
+    def label(self, key: str) -> TitleObject | None:
+        return self.titles.get(key)
+
+    def axis(self, name: str) -> Any:
+        return self
+
+    def set_limits(self, *_args: float) -> None:
+        pass
+
+    def set_int(self, key: str, value: int) -> None:
+        self.axis_values[key] = value
+
+    def set_float(self, key: str, value: float) -> None:
+        self.axis_values[key] = value
+
+    def get_int(self, key: str) -> int:
+        return int(self.axis_values[key])
+
+    def get_float(self, key: str) -> float:
+        return self.axis_values[key]
+
+    def LT_execute(self, command: str) -> bool:
+        if command == "doc -uw;":
+            self.refreshes += 1
+            return True
+        # A bridge may return false even though the object setters have taken effect.
+        return False
+
+    def lt_float(self, expression: str) -> float:
+        assert expression.startswith("font(")
+        return 12.0
+
+
+def test_font_assignment_uses_final_readback_even_if_command_returns_false() -> None:
+    layer = TitleLayer()
+    code = smoke_module._setup_smoke_axes(layer, layer)
+    assert smoke_module._read_smoke_axes(layer, code)["x.label.color"] == 1
+    layer.axis_values["x.label.color"] = 3
+    with pytest.raises(RuntimeError, match="colour"):
+        smoke_module._read_smoke_axes(layer, code)
+
+
+def test_delayed_uppercase_titles_are_resolved_together_after_one_update(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    layer = TitleLayer()
+    old = layer.titles["XB"]
+    del layer.titles["YL"]
+
+    def refresh(command: str) -> bool:
+        assert command == "doc -uw;"
+        layer.refreshes += 1
+        layer.titles = {"XB": TitleObject(), "YL": TitleObject(), "YR": TitleObject()}
+        return True
+
+    monkeypatch.setattr(layer, "LT_execute", refresh)
+    found = smoke_module.resolve_axis_titles(layer, right=True)
+    assert found["x_title"] is layer.titles["XB"] and found["x_title"] is not old
+    assert found["y2_title"] is layer.titles["YR"]
+    assert layer.refreshes == 1
+
+
+def test_absent_title_stops_after_one_refresh() -> None:
+    layer = TitleLayer()
+    del layer.titles["XB"]
+    with pytest.raises(RuntimeError, match="axis titles"):
+        smoke_module.resolve_axis_titles(layer)
+    assert layer.refreshes == 1
+
+
+@pytest.mark.parametrize(
+    ("reset", "failure"),
+    [
+        ("once", None), ("always", "title_text_readback"), ("clip", "title_bounds"),
+        ("font", "title_font_readback"), ("nan", "title_size_readback"), ("hidden", "title_visibility"),
+    ],
+)
+def test_smoke_checks_live_title_objects_and_limits_reapplication(
+    reset: str, failure: str | None, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    layer = TitleLayer()
+    page = {
+        "page_width_dots": 1200.0, "page_height_dots": 800.0,
+        "left_percent": 17.0, "top_percent": 6.0, "width_percent": 78.0, "height_percent": 80.0,
+    }
+
+    def refresh(command: str) -> bool:
+        if command != "doc -uw;":
+            return False
+        layer.refreshes += 1
+        previous = layer.titles["XB"]
+        fresh = TitleObject()
+        fresh.values.update(previous.values)
+        fresh.text = previous.text
+        layer.titles["XB"] = fresh
+        if reset == "always" or (reset == "once" and layer.refreshes == 1):
+            fresh.text = PRIVATE_DETAIL
+        elif reset == "clip":
+            fresh.values["left"] = -1
+        elif reset == "font":
+            fresh.values["font"] = 44
+        elif reset == "nan":
+            fresh.values["fsize"] = float("nan")
+        elif reset == "hidden":
+            fresh.values["show"] = 0
+        return True
+
+    monkeypatch.setattr(layer, "LT_execute", refresh)
+    monkeypatch.setattr(smoke_module, "verify_page_and_layer", lambda *_a, **_kw: page)
+    if failure is None:
+        result = smoke_module._style_and_verify_titles(layer, layer, layer, 12, page)
+        assert result["title_reapplied"] is True
+        assert result["title_objects"]["x_title"]["text"] == r"\b(Independent variable)"
+    else:
+        with pytest.raises(OriginDrawError) as caught:
+            smoke_module._style_and_verify_titles(layer, layer, layer, 12, page)
+        assert caught.value.diagnostics == {"style_check": failure}
+    assert layer.refreshes == 2
+
+
+@pytest.mark.parametrize("release", ["9.90", "9.95"])
+def test_origin_2022_style_write_failure_keeps_version_and_leaves_text_unprobed(
+    release: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+) -> None:
+    version = parse_origin_version(release)
+    environment = FakeEnvironment().to_dict()
+    environment.update(
+        origin_version=release,
+        origin_version_raw=version.raw_numeric,
+        origin_product=version.product_label,
+        origin_compatibility_status=version.compatibility_status,
+    )
+    monkeypatch.setattr(FakeEnvironment, "to_dict", lambda self: environment)
+    monkeypatch.setattr(smoke_module, "_setup_smoke_page", lambda *_args: 0)
+
+    def fail_setter(*_args: Any) -> None:
+        raise RuntimeError(PRIVATE_DETAIL)
+
+    monkeypatch.setattr(smoke_module, "_setup_smoke_axes", fail_setter)
+    with pytest.raises(OriginDrawError):
+        run_origin_smoke(tmp_path / "check", session_factory=FakeSessionFactory())
+
+    report = json.loads((tmp_path / "check" / "compatibility-report.json").read_text("utf8"))
+    stages = {step["name"]: step for step in report["stages"]}
+    assert stages["read_version"]["origin_product"] == ("2022" if release == "9.90" else "2022b")
+    assert not stages["read_version"]["blocks_render"]
+    assert stages["create_graph"]["status"] == "passed"
+    assert stages["style_graph"]["style_check"] == "axis_setup"
+    assert report["capability_probe"]["unavailable_capabilities"] == []
+    assert report["status"] == "failed"
+    assert not report["artifacts"]["result.opju"]["generated"]
